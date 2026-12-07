@@ -3,6 +3,8 @@ export type EntryDoc = {
   title: string;
   text: string;
   date: Date;
+  createdAt: Date;
+  updatedAt: Date;
 };
 
 export type Entry = {
