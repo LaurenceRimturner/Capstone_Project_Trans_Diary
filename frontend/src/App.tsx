@@ -8,12 +8,15 @@ export default function App() {
     error: authClientError,
   } = authClient.useSession();
 
-  // After a failed sign in the address contains "?error=..."
   const signInFailed = window.location.search.includes("error");
 
-  function login() {
+  function loginGoogle() {
     authClient.signIn.social({ provider: "google", callbackURL: "/" });
   }
+  function loginDiscord() {
+    authClient.signIn.social({ provider: "discord", callbackURL: "/" });
+  }
+
   function logout() {
     authClient.signOut();
   }
@@ -41,8 +44,11 @@ export default function App() {
             Sign in failed. Please try again.
           </p>
         )}
-        <button className="login-button" onClick={login}>
+        <button className="login-button" onClick={loginGoogle}>
           Sign in with Google
+        </button>
+        <button className="login-button" onClick={loginDiscord}>
+          Sign in with Discord
         </button>
       </main>
     );
