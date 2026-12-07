@@ -10,6 +10,7 @@ export default function Form() {
   const [text, setText] = useState("");
   const [showEmptyError, setShowEmptyError] = useState(false);
   const [alert, setAlert] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   function resetForm() {
     setDate(today());
@@ -29,11 +30,14 @@ export default function Form() {
     setShowEmptyError(false);
 
     try {
+      setIsSaving(true);
       await createEntry({ date, title, text });
       resetForm();
       setAlert("Entry saved.");
     } catch {
       setAlert("Could not save your entry. Please try again.");
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -79,7 +83,9 @@ export default function Form() {
         <p>Please fill in title and text.</p>
       )}
 
-      <button type="submit">Save</button>
+      <button disabled={isSaving} type="submit">
+        Save
+      </button>
       <button type="button" onClick={handleCancel}>
         Cancel
       </button>
