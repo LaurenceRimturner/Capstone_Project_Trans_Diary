@@ -36,6 +36,7 @@ test("returns 403 and no data when user A requests an entry of user B", async ()
   const entryOfB = await entryModel.create({
     owner: "user-b",
     title: "Invented entry of B",
+    text: "Invented text of B",
   });
   signInAs("user-a");
 
@@ -49,6 +50,7 @@ test("returns the entry when the owner requests it", async () => {
   const entryOfA = await entryModel.create({
     owner: "user-a",
     title: "Invented entry of A",
+    text: "Invented text of A",
   });
   signInAs("user-a");
 
@@ -59,8 +61,8 @@ test("returns the entry when the owner requests it", async () => {
 });
 
 test("the list only contains the entries of the signed in user", async () => {
-  await entryModel.create({ owner: "user-a", title: "A1" });
-  await entryModel.create({ owner: "user-b", title: "B1" });
+  await entryModel.create({ owner: "user-a", title: "A1", text: "Text A1" });
+  await entryModel.create({ owner: "user-b", title: "B1", text: "Text B1" });
   signInAs("user-a");
 
   const response = await request(app).get("/api/entries");
@@ -76,4 +78,101 @@ test("returns 401 when nobody is signed in", async () => {
   const response = await request(app).get("/api/entries");
 
   expect(response.status).toBe(401);
+});
+
+test("POST stores the entry for the signed in user", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ title: "Invented title", text: "Invented text", date: "2026-01-15" });
+
+  expect(response.status).toBe(201);
+  expect(response.body.title).toBe("Invented title");
+  expect(response.body.text).toBe("Invented text");
+  const stored = await entryModel.find({ owner: "user-a" });
+  expect(stored).toHaveLength(1);
+});
+
+test("POST ignores an owner sent in the body", async () => {
+  signInAs("user-a");
+
+  await request(app)
+    .post("/api/entries")
+    .send({ title: "T", text: "X", owner: "user-b" });
+
+  expect(await entryModel.countDocuments({ owner: "user-b" })).toBe(0);
+  expect(await entryModel.countDocuments({ owner: "user-a" })).toBe(1);
+});
+
+test("POST uses today's date when no date is sent", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ title: "T", text: "X" });
+
+  const today = new Date().toISOString().slice(0, 10);
+  expect(response.status).toBe(201);
+  expect(response.body.date.slice(0, 10)).toBe(today);
+});
+
+test.each([
+  ["empty title", { title: "", text: "X" }],
+  ["whitespace title", { title: "   ", text: "X" }],
+  ["missing title", { text: "X" }],
+  ["empty text", { title: "T", text: "" }],
+  ["whitespace text", { title: "T", text: "   " }],
+  ["missing text", { title: "T" }],
+])("POST returns 400 and stores nothing for %s", async (_name, body) => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send(body);
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("POST returns 400 when the title is longer than 100 characters", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ title: "a".repeat(101), text: "X" });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("POST returns 400 when the text is longer than 5000 characters", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ title: "T", text: "a".repeat(5001) });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("POST returns 400 when the date is not valid", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ title: "T", text: "X", date: "not-a-date" });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("POST returns 401 when nobody is signed in", async () => {
+  vi.mocked(auth.api.getSession).mockResolvedValue(null as never);
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ title: "T", text: "X" });
+
+  expect(response.status).toBe(401);
+  expect(await entryModel.countDocuments()).toBe(0);
 });
