@@ -7,12 +7,12 @@ import { auth } from "./auth";
 
 export const app = express();
 
-app.all("/api/auth/*", toNodeHandler(auth));
+app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json());
 
 app.get("/api/health", (_req, res) => {
-  // readyState 1 means connected to the database
-  const database = mongoose.connection.readyState === 1 ? "connected" : "disconnected";
+  const database =
+    mongoose.connection.readyState === 1 ? "connected" : "disconnected";
   res.json({ status: "ok", database });
 });
 
