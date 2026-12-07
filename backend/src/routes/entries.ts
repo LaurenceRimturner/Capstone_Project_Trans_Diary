@@ -39,7 +39,27 @@ entriesRouter.get("/:id", async (request, response) => {
 
 entriesRouter.post("/", async (request, response) => {
   const owner = response.locals.userId as string;
-  const { title, text, date } = request.body;
+  const { title, text, date } = request.body ?? {};
+
+  const titleIsValid =
+    typeof title === "string" &&
+    title.trim() !== "" &&
+    title.trim().length <= 100;
+
+  const textIsValid =
+    typeof text === "string" &&
+    text.trim() !== "" &&
+    text.trim().length <= 5000;
+
+  const dateIsValid =
+    date === undefined ||
+    (typeof date === "string" && !Number.isNaN(new Date(date).getTime()));
+
+  if (!titleIsValid || !textIsValid || !dateIsValid) {
+    response.status(400).json({ error: "Invalid entry" });
+    return;
+  }
+
   const newEntry = await entryModel.create({ title, text, date, owner });
   response.status(201).json(toEntry(newEntry));
 });
