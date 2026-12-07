@@ -2,12 +2,15 @@ import { model, Schema } from "mongoose";
 import type { HydratedDocument } from "mongoose";
 import type { Entry, EntryDoc } from "../types";
 
-export const entrySchema = new Schema<EntryDoc>({
-  owner: { type: String, required: true, index: true },
-  title: { type: String, required: true, trim: true },
-  text: { type: String, default: "" },
-  date: { type: Date, default: Date.now },
-});
+export const entrySchema = new Schema<EntryDoc>(
+  {
+    owner: { type: String, required: true, index: true },
+    title: { type: String, required: true, trim: true, maxlength: 100 },
+    text: { type: String, required: true, maxlength: 5000, trim: true },
+    date: { type: Date, default: Date.now },
+  },
+  { timestamps: true },
+);
 
 export const entryModel = model("Entry", entrySchema);
 

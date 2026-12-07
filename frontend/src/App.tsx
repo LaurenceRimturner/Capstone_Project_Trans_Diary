@@ -1,5 +1,6 @@
 import "./App.css";
 import { authClient } from "./auth-client";
+import Form from "./components/Form/Form";
 
 export default function App() {
   const {
@@ -60,6 +61,7 @@ export default function App() {
       <button className="login-button" onClick={logout}>
         Sign out
       </button>
+      <Form />
     </main>
   );
 }

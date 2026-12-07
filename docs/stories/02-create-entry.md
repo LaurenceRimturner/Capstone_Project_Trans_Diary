@@ -28,7 +28,7 @@ So that I keep a reliable record of everything that matters on my journey
 
 ## Tasks
 
-- [ ] MongoDB: `entries` collection (ownerId, date, title, text, createdAt, updatedAt)
+- [ ] MongoDB: `entries` collection (owner, date, title, text, createdAt, updatedAt)
 - [ ] Backend: `POST /api/entries` with validation
 - [ ] Frontend: entry form component with validation and alerts
 - [ ] Tests: one failing test per acceptance criterion first (empty, too long, default date, server error, cancel)

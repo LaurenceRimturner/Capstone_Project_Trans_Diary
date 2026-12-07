@@ -29,11 +29,17 @@ entriesRouter.get("/:id", async (request, response) => {
     return;
   }
 
-  // Only the owner may see the entry
   if (entry.owner !== userId) {
     response.status(403).json({ error: "Forbidden" });
     return;
   }
 
   response.json(toEntry(entry));
+});
+
+entriesRouter.post("/", async (request, response) => {
+  const owner = response.locals.userId as string;
+  const { title, text, date } = request.body;
+  const newEntry = await entryModel.create({ title, text, date, owner });
+  response.status(201).json(toEntry(newEntry));
 });
