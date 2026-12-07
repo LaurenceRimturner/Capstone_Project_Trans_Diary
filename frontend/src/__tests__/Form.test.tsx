@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Form from "../components/Form/Form";
 import { createEntry } from "../api";
+import type { Entry } from "../types";
 
-// Replace the real api, so no server is needed
 vi.mock("../api", () => ({
   createEntry: vi.fn(),
 }));
@@ -110,4 +110,44 @@ test("cancel with unsaved input stores nothing and clears the form", async () =>
   expect(createEntry).not.toHaveBeenCalled();
   expect(screen.getByLabelText("Title")).toHaveValue("");
   expect(screen.getByLabelText("Text")).toHaveValue("");
+});
+
+test("the message is shown once for each empty field", async () => {
+  render(<Form />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(screen.getAllByText("Please fill in title and text.")).toHaveLength(2);
+});
+
+test("the message is shown only for the empty field", async () => {
+  render(<Form />);
+
+  await fillIn("", "Invented text");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(screen.getAllByText("Please fill in title and text.")).toHaveLength(1);
+});
+
+test("clicking Save twice stores the entry only once", async () => {
+  let finishSaving: (entry: Entry) => void = () => {};
+  vi.mocked(createEntry).mockReturnValue(
+    new Promise((resolve) => {
+      finishSaving = resolve;
+    }),
+  );
+  render(<Form />);
+
+  await fillIn("Invented title", "Invented text");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(createEntry).toHaveBeenCalledTimes(1);
+  finishSaving({
+    id: "1",
+    title: "Invented title",
+    text: "Invented text",
+    date: today(),
+  });
+  expect(await screen.findByRole("alert")).toHaveTextContent("Entry saved.");
 });
