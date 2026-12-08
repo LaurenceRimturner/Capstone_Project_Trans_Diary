@@ -176,3 +176,34 @@ test("POST returns 401 when nobody is signed in", async () => {
   expect(response.status).toBe(401);
   expect(await entryModel.countDocuments()).toBe(0);
 });
+
+test("lists the entries of the user newest first by their date", async () => {
+  await entryModel.create({
+    owner: "user-a",
+    title: "Middle entry",
+    text: "Invented text",
+    date: new Date("2026-02-01"),
+  });
+  await entryModel.create({
+    owner: "user-a",
+    title: "Newest entry",
+    text: "Invented text",
+    date: new Date("2026-03-01"),
+  });
+  await entryModel.create({
+    owner: "user-a",
+    title: "Oldest entry",
+    text: "Invented text",
+    date: new Date("2026-01-01"),
+  });
+  signInAs("user-a");
+
+  const response = await request(app).get("/api/entries");
+
+  expect(response.status).toBe(200);
+  expect(response.body.map((entry: { title: string }) => entry.title)).toEqual([
+    "Newest entry",
+    "Middle entry",
+    "Oldest entry",
+  ]);
+});
