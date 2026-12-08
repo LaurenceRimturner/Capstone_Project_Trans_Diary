@@ -62,6 +62,13 @@ Checks before every PR: everything that exists for the folders you touched (curr
 - API routes are prefixed `/api`. Every route that touches entries requires a signed-in user and only returns or changes the owner's data (otherwise 403).
 - Alert texts, labels and empty states are taken verbatim from the issue's acceptance criteria.
 
+## Working style
+
+- The developer is a beginner and tries each issue on their own first; Claude helps when asked: small steps, explain, guide and review; build directly only when asked.
+- Tests: one test per behaviour (test-first stays).
+- Accessibility (ARIA, focus) gets its own sub-issue, not the feature tickets.
+- Commit, push and change GitHub issues only when asked.
+
 ## Privacy rules
 
 The data is highly sensitive; these apply to all code, tests and logs.
