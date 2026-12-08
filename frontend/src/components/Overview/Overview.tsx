@@ -1,7 +1,8 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import useSWR from "swr";
-import { getEntries } from "../../api";
-import Form from "../Form/Form";
+import { getEntries, updateEntry } from "../../api";
+import type { Entry } from "../../types";
 
 export default function Overview() {
   const {
@@ -12,12 +13,42 @@ export default function Overview() {
   } = useSWR("/api/entries", getEntries);
 
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [date, setDate] = useState("");
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
+  const [showEmptyError, setShowEmptyError] = useState(false);
   const [alert, setAlert] = useState("");
 
-  function handleSaved() {
-    setEditingId(null);
-    setAlert("Entry updated.");
-    mutate();
+  function startEdit(entry: Entry) {
+    setEditingId(entry.id);
+    setDate(entry.date.slice(0, 10));
+    setTitle(entry.title);
+    setText(entry.text);
+    setShowEmptyError(false);
+    setAlert("");
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (editingId === null) {
+      return;
+    }
+    setAlert("");
+
+    if (title.trim() === "" || text.trim() === "") {
+      setShowEmptyError(true);
+      return;
+    }
+    setShowEmptyError(false);
+
+    try {
+      await updateEntry(editingId, title, text, date);
+      setEditingId(null);
+      await mutate();
+      setAlert("Entry updated.");
+    } catch {
+      setAlert("Could not update your entry. Please try again.");
+    }
   }
 
   if (isLoading) {
@@ -46,24 +77,47 @@ export default function Overview() {
         {newestFirst.map((entry) => (
           <li key={entry.id}>
             {editingId === entry.id ? (
-              <Form
-                entry={entry}
-                onSaved={handleSaved}
-                onCancel={() => setEditingId(null)}
-              />
+              <form onSubmit={handleSubmit}>
+                <h2>Edit entry</h2>
+
+                <label htmlFor="edit-date">Date</label>
+                <input
+                  id="edit-date"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+
+                <label htmlFor="edit-title">Title</label>
+                <input
+                  id="edit-title"
+                  type="text"
+                  maxLength={100}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+
+                <label htmlFor="edit-text">Text</label>
+                <textarea
+                  id="edit-text"
+                  maxLength={5000}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                />
+
+                {showEmptyError && <p>Please fill in title and text.</p>}
+
+                <button type="submit">Save</button>
+                <button type="button" onClick={() => setEditingId(null)}>
+                  Cancel
+                </button>
+              </form>
             ) : (
               <>
                 <span>{entry.date.slice(0, 10)}</span>
                 <h3>{entry.title}</h3>
                 <p>{entry.text.slice(0, 100)}</p>
-                <button
-                  onClick={() => {
-                    setAlert("");
-                    setEditingId(entry.id);
-                  }}
-                >
-                  Edit
-                </button>
+                <button onClick={() => startEdit(entry)}>Edit</button>
               </>
             )}
           </li>

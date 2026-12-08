@@ -1,15 +1,14 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
-import { createEntry, updateEntry } from "../../api";
+import { createEntry } from "../../api";
 import type { FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
-export default function Form({ entry, onSaved, onCancel }: FormProps) {
-  const id = useId();
-  const [date, setDate] = useState(entry ? entry.date.slice(0, 10) : today());
-  const [title, setTitle] = useState(entry?.title ?? "");
-  const [text, setText] = useState(entry?.text ?? "");
+export default function Form({ onSaved }: FormProps) {
+  const [date, setDate] = useState(today());
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
   const [showEmptyError, setShowEmptyError] = useState(false);
   const [alert, setAlert] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -33,50 +32,38 @@ export default function Form({ entry, onSaved, onCancel }: FormProps) {
 
     try {
       setIsSaving(true);
-      if (entry) {
-        await updateEntry(entry.id, title, text, date);
-      } else {
-        await createEntry({ date, title, text });
-        resetForm();
-        setAlert("Entry saved.");
-      }
+      await createEntry({ date, title, text });
+      resetForm();
+      setAlert("Entry saved.");
       onSaved?.();
     } catch {
-      setAlert(
-        entry
-          ? "Could not update your entry. Please try again."
-          : "Could not save your entry. Please try again.",
-      );
+      setAlert("Could not save your entry. Please try again.");
     } finally {
       setIsSaving(false);
     }
   }
 
   function handleCancel() {
-    if (entry) {
-      onCancel?.();
-      return;
-    }
     resetForm();
     setAlert("");
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>{entry ? "Edit entry" : "New entry"}</h2>
+      <h2>New entry</h2>
       {alert && <p role="alert">{alert}</p>}
 
-      <label htmlFor={`${id}-date`}>Date</label>
+      <label htmlFor="date">Date</label>
       <input
-        id={`${id}-date`}
+        id="date"
         type="date"
         value={date}
         onChange={(e) => setDate(e.target.value)}
       />
 
-      <label htmlFor={`${id}-title`}>Title</label>
+      <label htmlFor="title">Title</label>
       <input
-        id={`${id}-title`}
+        id="title"
         type="text"
         maxLength={100}
         value={title}
@@ -87,9 +74,9 @@ export default function Form({ entry, onSaved, onCancel }: FormProps) {
         <p>Please fill in title and text.</p>
       )}
 
-      <label htmlFor={`${id}-text`}>Text</label>
+      <label htmlFor="text">Text</label>
       <textarea
-        id={`${id}-text`}
+        id="text"
         maxLength={5000}
         value={text}
         onChange={(e) => setText(e.target.value)}
