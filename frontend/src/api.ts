@@ -23,3 +23,20 @@ export const createEntry = async (input: CreateEntryInput): Promise<Entry> => {
 
   return res.json();
 };
+
+export const updateEntry = async (
+  id: string,
+  title: string,
+  text: string,
+  date?: string,
+): Promise<Entry> => {
+  const res = await fetch(`/api/entries/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title, text, date }),
+  });
+  if (!res.ok) {
+    throw new Error("Entry could not be edited");
+  }
+  return res.json();
+};
