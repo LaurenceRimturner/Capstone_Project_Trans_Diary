@@ -12,10 +12,10 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-function renderOverview(onNew = vi.fn()) {
+function renderOverview() {
   render(
     <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
-      <Overview onNew={onNew} />
+      <Overview />
     </SWRConfig>,
   );
 }
@@ -52,17 +52,28 @@ test("a row shows date, title and the first 100 characters of the text", async (
   expect(rows[1]).toHaveTextContent("Short text");
 });
 
-test("shows the empty state and a New entry button when there are no entries", async () => {
+test("shows the date only once for entries of the same day", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { id: "1", title: "First of the day", text: "Text", date: "2026-03-01" },
+    { id: "2", title: "Second of the day", text: "Text", date: "2026-03-01" },
+    { id: "3", title: "Other day", text: "Text", date: "2026-02-01" },
+  ]);
+  renderOverview();
+
+  await screen.findByText("First of the day");
+
+  expect(screen.getAllByText("2026-03-01")).toHaveLength(1);
+  expect(screen.getAllByText("2026-02-01")).toHaveLength(1);
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+});
+
+test("shows the empty state when there are no entries", async () => {
   vi.mocked(getEntries).mockResolvedValue([]);
-  const onNew = vi.fn();
-  renderOverview(onNew);
+  renderOverview();
 
   expect(
     await screen.findByText("No entries yet. Write your first one."),
   ).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "New entry" }));
-
-  expect(onNew).toHaveBeenCalled();
 });
 
 test("shows a loading message while the entries are loading", () => {

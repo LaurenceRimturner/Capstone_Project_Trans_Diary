@@ -1,10 +1,9 @@
 import useSWR from "swr";
 import { getEntries } from "../../api";
-import type { OverviewProps } from "../../types";
 
 export const ENTRIES_KEY = "/api/entries";
 
-export default function Overview({ onNew }: OverviewProps) {
+export default function Overview() {
   const {
     data: entries,
     error,
@@ -26,12 +25,7 @@ export default function Overview({ onNew }: OverviewProps) {
   }
 
   if (entries.length === 0) {
-    return (
-      <div>
-        <p>No entries yet. Write your first one.</p>
-        <button onClick={onNew}>New entry</button>
-      </div>
-    );
+    return <p>No entries yet. Write your first one.</p>;
   }
 
   const newestFirst = [...entries].sort((a, b) =>
@@ -40,15 +34,21 @@ export default function Overview({ onNew }: OverviewProps) {
 
   return (
     <div>
-      <button onClick={onNew}>New entry</button>
       <ul>
-        {newestFirst.map((entry) => (
-          <li key={entry.id}>
-            <span>{entry.date.slice(0, 10)}</span>
-            <h3>{entry.title}</h3>
-            <p>{entry.text.slice(0, 100)}</p>
-          </li>
-        ))}
+        {newestFirst.map((entry, index) => {
+          const day = entry.date.slice(0, 10);
+          const previousEntry = newestFirst[index - 1];
+          const isNewDay =
+            !previousEntry || previousEntry.date.slice(0, 10) !== day;
+
+          return (
+            <li key={entry.id}>
+              {isNewDay && <h2>{day}</h2>}
+              <h3>{entry.title}</h3>
+              <p>{entry.text.slice(0, 100)}</p>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

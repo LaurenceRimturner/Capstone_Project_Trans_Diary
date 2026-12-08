@@ -1,9 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SWRConfig } from "swr";
 import App from "../App";
 import { authClient } from "../auth-client";
-import { getEntries } from "../api";
+import { createEntry, getEntries } from "../api";
 
 // Replace the real auth client, so no server is needed
 vi.mock("../auth-client", () => ({
@@ -108,14 +108,32 @@ test("signed in user starts on the overview", async () => {
   expect(await screen.findByText("Invented entry")).toBeInTheDocument();
 });
 
-test("New entry opens the entry form", async () => {
+test("shows the form and the overview on one page", async () => {
   setSession({ user: { id: "user-a", name: "Test User" } });
   vi.mocked(getEntries).mockResolvedValue([]);
   renderApp();
 
-  await userEvent.click(
-    await screen.findByRole("button", { name: "New entry" }),
-  );
-
   expect(screen.getByLabelText("Title")).toBeInTheDocument();
+  expect(
+    await screen.findByText("No entries yet. Write your first one."),
+  ).toBeInTheDocument();
+});
+
+test("the overview loads again after an entry was saved", async () => {
+  setSession({ user: { id: "user-a", name: "Test User" } });
+  vi.mocked(getEntries).mockResolvedValue([]);
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "1",
+    title: "Invented title",
+    text: "Invented text",
+    date: "2026-03-01",
+  });
+  renderApp();
+  await screen.findByText("No entries yet. Write your first one.");
+
+  await userEvent.type(screen.getByLabelText("Title"), "Invented title");
+  await userEvent.type(screen.getByLabelText("Text"), "Invented text");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  await waitFor(() => expect(getEntries).toHaveBeenCalledTimes(2));
 });

@@ -1,13 +1,8 @@
-import { useState } from "react";
-import { mutate } from "swr";
+import { useSWRConfig } from "swr";
 import "./App.css";
 import { authClient } from "./auth-client";
 import Form from "./components/Form/Form";
 import Overview, { ENTRIES_KEY } from "./components/Overview/Overview";
-
-type View =
-  | { name: "overview" }
-  | { name: "new" };
 
 export default function App() {
   const {
@@ -16,7 +11,7 @@ export default function App() {
     error: authClientError,
   } = authClient.useSession();
 
-  const [view, setView] = useState<View>({ name: "overview" });
+  const { mutate } = useSWRConfig();
 
   const signInFailed = window.location.search.includes("error");
 
@@ -71,19 +66,8 @@ export default function App() {
       <button className="login-button" onClick={logout}>
         Sign out
       </button>
-      {view.name === "overview" && (
-        <Overview
-          onNew={() => setView({ name: "new" })}
-        />
-      )}
-      {view.name === "new" && (
-        <div>
-          <button onClick={() => setView({ name: "overview" })}>
-            Back to overview
-          </button>
-          <Form onSaved={() => mutate(ENTRIES_KEY)} />
-        </div>
-      )}
+      <Form onSaved={() => mutate(ENTRIES_KEY)} />
+      <Overview />
     </main>
   );
 }
