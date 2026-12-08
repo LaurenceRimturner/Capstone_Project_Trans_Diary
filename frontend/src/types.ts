@@ -10,3 +10,11 @@ export type Entry = {
   text: string;
   date: string;
 };
+
+export type FormProps = {
+  onSaved?: () => void;
+};
+
+export type OverviewProps = {
+  onNew: () => void;
+};

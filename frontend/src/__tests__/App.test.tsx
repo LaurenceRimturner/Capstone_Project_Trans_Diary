@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { SWRConfig } from "swr";
 import App from "../App";
 import { authClient } from "../auth-client";
-import { getEntries, getEntry } from "../api";
+import { getEntries } from "../api";
 
 // Replace the real auth client, so no server is needed
 vi.mock("../auth-client", () => ({
@@ -17,7 +17,6 @@ vi.mock("../auth-client", () => ({
 vi.mock("../api", () => ({
   createEntry: vi.fn(),
   getEntries: vi.fn(),
-  getEntry: vi.fn(),
 }));
 
 function setSession(session: { user: { id: string; name: string } } | null) {
@@ -107,28 +106,6 @@ test("signed in user starts on the overview", async () => {
   renderApp();
 
   expect(await screen.findByText("Invented entry")).toBeInTheDocument();
-});
-
-test("clicking an entry shows the full entry and Back to overview returns to the list", async () => {
-  setSession({ user: { id: "user-a", name: "Test User" } });
-  vi.mocked(getEntries).mockResolvedValue([
-    { id: "1", title: "Invented entry", text: "Short", date: "2026-03-01" },
-  ]);
-  vi.mocked(getEntry).mockResolvedValue({
-    id: "1",
-    title: "Invented entry",
-    text: "Full invented text",
-    date: "2026-03-01",
-  });
-  renderApp();
-
-  await userEvent.click(await screen.findByText("Invented entry"));
-
-  expect(await screen.findByText("Full invented text")).toBeInTheDocument();
-  await userEvent.click(
-    screen.getByRole("button", { name: "Back to overview" }),
-  );
-  expect(await screen.findByText("Short")).toBeInTheDocument();
 });
 
 test("New entry opens the entry form", async () => {

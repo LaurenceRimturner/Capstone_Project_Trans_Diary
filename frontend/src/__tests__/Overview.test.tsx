@@ -12,10 +12,10 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-function renderOverview(onOpen = vi.fn(), onNew = vi.fn()) {
+function renderOverview(onNew = vi.fn()) {
   render(
     <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
-      <Overview onOpen={onOpen} onNew={onNew} />
+      <Overview onNew={onNew} />
     </SWRConfig>,
   );
 }
@@ -55,7 +55,7 @@ test("a row shows date, title and the first 100 characters of the text", async (
 test("shows the empty state and a New entry button when there are no entries", async () => {
   vi.mocked(getEntries).mockResolvedValue([]);
   const onNew = vi.fn();
-  renderOverview(vi.fn(), onNew);
+  renderOverview(onNew);
 
   expect(
     await screen.findByText("No entries yet. Write your first one."),
@@ -89,16 +89,4 @@ test("shows an error and a Retry button that loads the entries again", async () 
   expect(
     screen.queryByText("Could not load your entries."),
   ).not.toBeInTheDocument();
-});
-
-test("clicking a row opens that entry", async () => {
-  vi.mocked(getEntries).mockResolvedValue([
-    { id: "42", title: "Invented entry", text: "Text", date: "2026-03-01" },
-  ]);
-  const onOpen = vi.fn();
-  renderOverview(onOpen);
-
-  await userEvent.click(await screen.findByText("Invented entry"));
-
-  expect(onOpen).toHaveBeenCalledWith("42");
 });
