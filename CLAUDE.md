@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Diary app for trans people (bootcamp capstone): one private place for moods, medical / HRT info, legal steps and milestones. Users sign in with GitHub OAuth and manage entries in four categories (Mood, Medical / HRT, Legal / Authorities, Milestone).
+Diary app for trans people (bootcamp capstone): one private place for moods, medical / HRT info, legal steps and milestones. Users sign in with Google or Discord (OAuth) and manage diary entries. Categories (Mood, Medical / HRT, Legal / Authorities, Milestone) are a bonus story.
 
 - Work is planned in GitHub: epic #2 ("MVP – Trans Diary") with one sub-issue per story. The story text is the source of truth: acceptance criteria and alert texts are in the issue (drafts in `docs/stories/`).
 - UI language and alert texts: English, exactly as written in the acceptance criteria.
@@ -14,7 +14,7 @@ Diary app for trans people (bootcamp capstone): one private place for moods, med
 Monorepo with two independent npm projects (no root `package.json`); run commands inside the folder.
 
 - `frontend/` – React 19, TypeScript, Vite. Entry `src/main.tsx`, root component `src/App.tsx`.
-- `backend/` – Node.js 22, Express, TypeScript, MongoDB, GitHub OAuth with a server-side session in an httpOnly cookie.
+- `backend/` – Node.js 22, Express, TypeScript, MongoDB, Google and Discord OAuth with a server-side session in an httpOnly cookie.
 - `.github/workflows/` – CI (`ci.yml`) and Sonar.
 - `docs/stories/` – story drafts.
 
@@ -25,7 +25,7 @@ Currently installed: React 19, TypeScript, Vite, ESLint and better-auth in `fron
 Target stack, **not set up yet** – each part is added by its own issue, do not assume it exists:
 
 - Frontend: React Router, SWR, Vitest + React Testing Library (jsdom, `test` block in `frontend/vite.config.ts`), Prettier.
-- Backend: ESLint, session and OAuth middleware (better-auth is installed, its setup belongs to the OAuth issue).
+- Backend: ESLint.
 
 Node.js 22.22+.
 
@@ -74,7 +74,7 @@ The data is highly sensitive; these apply to all code, tests and logs.
 ## Environment and secrets
 
 - Never read `.env*` or `secrets/`. Configuration is documented in `backend/.env.example` (variable names only, no values); keep it in sync when adding a variable.
-- Variables (names only): `PORT`, MongoDB connection string, session secret, GitHub OAuth client ID and secret.
+- Variables (names only): `PORT`, MongoDB connection string, session secret, Google and Discord OAuth client ID and secret.
 - Tests must not connect to a real MongoDB; use `mongodb-memory-server` or mocks.
 
 ## Off limits
