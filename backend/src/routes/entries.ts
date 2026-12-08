@@ -11,7 +11,7 @@ entriesRouter.get("/", async (_request, response) => {
   const owner = response.locals.userId as string;
   const filter = { owner };
 
-  const entries = await entryModel.find(filter);
+  const entries = await entryModel.find(filter).sort({ date: -1, _id: -1 });
   response.json(entries.map(toEntry));
 });
 
