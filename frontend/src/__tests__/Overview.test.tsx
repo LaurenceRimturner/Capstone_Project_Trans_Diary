@@ -2,10 +2,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SWRConfig } from "swr";
 import Overview from "../components/Overview/Overview";
-import { getEntries } from "../api";
+import { getEntries, updateEntry } from "../api";
 
 vi.mock("../api", () => ({
   getEntries: vi.fn(),
+  updateEntry: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -85,4 +86,91 @@ test("shows an error and a Retry button that loads the entries again", async () 
   expect(
     screen.queryByText("Could not load your entries."),
   ).not.toBeInTheDocument();
+});
+
+const inventedEntry = {
+  id: "1",
+  title: "Invented title",
+  text: "Invented text",
+  date: "2026-03-01",
+};
+
+async function openEdit() {
+  vi.mocked(getEntries).mockResolvedValue([inventedEntry]);
+  renderOverview();
+  await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+}
+
+test("Edit opens the form with the current values", async () => {
+  await openEdit();
+
+  expect(screen.getByLabelText("Date")).toHaveValue("2026-03-01");
+  expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
+  expect(screen.getByLabelText("Text")).toHaveValue("Invented text");
+});
+
+test("saving a changed value shows the new value and the alert", async () => {
+  await openEdit();
+  vi.mocked(updateEntry).mockResolvedValue({
+    ...inventedEntry,
+    title: "Invented new title",
+  });
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedEntry, title: "Invented new title" },
+  ]);
+
+  await userEvent.clear(screen.getByLabelText("Title"));
+  await userEvent.type(screen.getByLabelText("Title"), "Invented new title");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(updateEntry).toHaveBeenCalledWith(
+    "1",
+    "Invented new title",
+    "Invented text",
+    "2026-03-01",
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("Entry updated.");
+  expect(await screen.findByText("Invented new title")).toBeInTheDocument();
+  expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
+});
+
+test.each([
+  ["title", "Title"],
+  ["text", "Text"],
+])("saving with an empty %s shows a message and changes nothing", async (_name, label) => {
+  await openEdit();
+
+  await userEvent.clear(screen.getByLabelText(label));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(
+    screen.getByText("Please fill in title and text."),
+  ).toBeInTheDocument();
+});
+
+test("a failed update shows the alert and keeps the changes in the form", async () => {
+  await openEdit();
+  vi.mocked(updateEntry).mockRejectedValue(new Error("failed"));
+
+  await userEvent.clear(screen.getByLabelText("Title"));
+  await userEvent.type(screen.getByLabelText("Title"), "Invented new title");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Could not update your entry. Please try again.",
+  );
+  expect(screen.getByLabelText("Title")).toHaveValue("Invented new title");
+});
+
+test("Cancel closes the form and changes nothing", async () => {
+  await openEdit();
+
+  await userEvent.clear(screen.getByLabelText("Title"));
+  await userEvent.type(screen.getByLabelText("Title"), "Invented new title");
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
+  expect(screen.getByText("Invented title")).toBeInTheDocument();
 });

@@ -12,5 +12,7 @@ export type Entry = {
 };
 
 export type FormProps = {
+  entry?: Entry;
   onSaved?: () => void;
+  onCancel?: () => void;
 };

@@ -1,11 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Form from "../components/Form/Form";
-import { createEntry } from "../api";
+import { createEntry, updateEntry } from "../api";
 import type { Entry } from "../types";
 
 vi.mock("../api", () => ({
   createEntry: vi.fn(),
+  updateEntry: vi.fn(),
 }));
 
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -179,4 +180,74 @@ test("onSaved is not called when saving fails", async () => {
 
   await screen.findByRole("alert");
   expect(onSaved).not.toHaveBeenCalled();
+});
+
+const inventedEntry: Entry = {
+  id: "1",
+  title: "Invented title",
+  text: "Invented text",
+  date: "2026-03-01T00:00:00.000Z",
+};
+
+test("edit mode: the fields contain the current values", () => {
+  render(<Form entry={inventedEntry} />);
+
+  expect(screen.getByLabelText("Date")).toHaveValue("2026-03-01");
+  expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
+  expect(screen.getByLabelText("Text")).toHaveValue("Invented text");
+});
+
+test("edit mode: Save updates the entry and calls onSaved", async () => {
+  vi.mocked(updateEntry).mockResolvedValue(inventedEntry);
+  const onSaved = vi.fn();
+  render(<Form entry={inventedEntry} onSaved={onSaved} />);
+
+  await userEvent.type(screen.getByLabelText("Title"), " changed");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(updateEntry).toHaveBeenCalledWith(
+    "1",
+    "Invented title changed",
+    "Invented text",
+    "2026-03-01",
+  );
+  expect(createEntry).not.toHaveBeenCalled();
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+});
+
+test("edit mode: an empty title is not saved", async () => {
+  render(<Form entry={inventedEntry} />);
+
+  await userEvent.clear(screen.getByLabelText("Title"));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(
+    screen.getByText("Please fill in title and text."),
+  ).toBeInTheDocument();
+});
+
+test("edit mode: a failed update shows the alert and keeps the changes", async () => {
+  vi.mocked(updateEntry).mockRejectedValue(new Error("failed"));
+  const onSaved = vi.fn();
+  render(<Form entry={inventedEntry} onSaved={onSaved} />);
+
+  await userEvent.type(screen.getByLabelText("Title"), " changed");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Could not update your entry. Please try again.",
+  );
+  expect(screen.getByLabelText("Title")).toHaveValue("Invented title changed");
+  expect(onSaved).not.toHaveBeenCalled();
+});
+
+test("edit mode: Cancel calls onCancel and stores nothing", async () => {
+  const onCancel = vi.fn();
+  render(<Form entry={inventedEntry} onCancel={onCancel} />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+  expect(onCancel).toHaveBeenCalled();
+  expect(updateEntry).not.toHaveBeenCalled();
 });
