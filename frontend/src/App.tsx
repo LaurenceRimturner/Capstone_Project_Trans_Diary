@@ -23,8 +23,10 @@ export default function App() {
   }
 
   async function logout() {
-    await authClient.signOut();
-    window.location.reload();
+    const { error } = await authClient.signOut();
+    if (!error) {
+      window.location.reload();
+    }
   }
 
   if (isPending) {

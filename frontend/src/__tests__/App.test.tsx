@@ -27,6 +27,10 @@ function setSession(session: { user: { id: string; name: string } } | null) {
   } as never);
 }
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 beforeEach(() => {
   vi.resetAllMocks();
   window.history.pushState({}, "", "/");
@@ -118,9 +122,18 @@ test("shows the form and the overview on one page", async () => {
   ).toBeInTheDocument();
 });
 
-test("the overview loads again after an entry was saved", async () => {
+test("a saved entry appears in the overview without reloading the page", async () => {
   setSession({ user: { id: "user-a", name: "Test User" } });
-  vi.mocked(getEntries).mockResolvedValue([]);
+  vi.mocked(getEntries)
+    .mockResolvedValueOnce([])
+    .mockResolvedValue([
+      {
+        id: "1",
+        title: "Invented title",
+        text: "Invented text",
+        date: "2026-03-01",
+      },
+    ]);
   vi.mocked(createEntry).mockResolvedValue({
     id: "1",
     title: "Invented title",
@@ -134,7 +147,10 @@ test("the overview loads again after an entry was saved", async () => {
   await userEvent.type(screen.getByLabelText("Text"), "Invented text");
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-  await waitFor(() => expect(getEntries).toHaveBeenCalledTimes(2));
+  expect(await screen.findByText("Invented title")).toBeInTheDocument();
+  expect(
+    screen.queryByText("No entries yet. Write your first one."),
+  ).not.toBeInTheDocument();
 });
 
 test("signing out reloads the page so no entries stay in memory", async () => {
@@ -148,5 +164,20 @@ test("signing out reloads the page so no entries stay in memory", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
 
   await waitFor(() => expect(reload).toHaveBeenCalled());
-  vi.unstubAllGlobals();
+});
+
+test("when signing out fails the page is not reloaded", async () => {
+  setSession({ user: { id: "user-a", name: "Test User" } });
+  vi.mocked(getEntries).mockResolvedValue([]);
+  vi.mocked(authClient.signOut).mockResolvedValue({
+    error: { message: "failed" },
+  } as never);
+  const reload = vi.fn();
+  vi.stubGlobal("location", { ...window.location, reload });
+  renderApp();
+
+  await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+
+  await waitFor(() => expect(authClient.signOut).toHaveBeenCalled());
+  expect(reload).not.toHaveBeenCalled();
 });
