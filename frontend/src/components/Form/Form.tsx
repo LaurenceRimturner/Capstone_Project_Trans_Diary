@@ -33,9 +33,9 @@ export default function Form({ onSaved }: FormProps) {
     try {
       setIsSaving(true);
       await createEntry({ date, title, text });
-      onSaved?.();
       resetForm();
       setAlert("Entry saved.");
+      onSaved?.();
     } catch {
       setAlert("Could not save your entry. Please try again.");
     } finally {

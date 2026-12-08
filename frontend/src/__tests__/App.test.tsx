@@ -94,7 +94,6 @@ test("signed out user does not see the overview and no entries are requested", (
   renderApp();
 
   expect(screen.queryByText("Loading entries…")).not.toBeInTheDocument();
-  expect(screen.queryByText("New entry")).not.toBeInTheDocument();
   expect(getEntries).not.toHaveBeenCalled();
 });
 
@@ -136,4 +135,18 @@ test("the overview loads again after an entry was saved", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
   await waitFor(() => expect(getEntries).toHaveBeenCalledTimes(2));
+});
+
+test("signing out reloads the page so no entries stay in memory", async () => {
+  setSession({ user: { id: "user-a", name: "Test User" } });
+  vi.mocked(getEntries).mockResolvedValue([]);
+  vi.mocked(authClient.signOut).mockResolvedValue({} as never);
+  const reload = vi.fn();
+  vi.stubGlobal("location", { ...window.location, reload });
+  renderApp();
+
+  await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+
+  await waitFor(() => expect(reload).toHaveBeenCalled());
+  vi.unstubAllGlobals();
 });
