@@ -12,15 +12,14 @@ So that I can quickly find events and keep track of my progress
 
 - Overview is the start page after sign in.
 - Entries are sorted by date, newest first.
-- Entries of the same day are grouped under one date heading (the date is shown once per day).
-- Each row shows: title and the first 100 characters of the text (the category label is added by the category story).
+- Each row shows: date, title and the first 100 characters of the text (the category label is added by the category story).
+- Out of scope: grouping entries by day (separate story "BONUS: Group entries by day").
 - Out of scope: opening a single entry (separate story "BONUS: See a single entry in full").
 - The entry form (story 02) is on the same page, above the list. After saving, the list is reloaded.
 
 ## Acceptance criteria
 
 - [ ] Given I have entries, then they are listed newest first by their date.
-- [ ] Given several entries have the same date, then the date is shown only once above them.
 - [ ] Given I have no entries, then I see "No entries yet. Write your first one."
 - [ ] Given entries are loading, then I see "Loading entries…".
 - [ ] Given loading fails, then I see "Could not load your entries." and a "Retry" button.
