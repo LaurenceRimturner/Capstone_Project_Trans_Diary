@@ -1,6 +1,6 @@
 ## Title
 
-See a single entry in full
+BONUS: See a single entry in full
 
 ## Value proposition
 
