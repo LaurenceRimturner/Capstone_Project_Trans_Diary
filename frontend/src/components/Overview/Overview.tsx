@@ -87,17 +87,6 @@ export default function Overview() {
   return (
     <>
       {alert && <p role="alert">{alert}</p>}
-      {deleteId !== null && (
-        <dialog open>
-          <p>Delete this entry permanently? This cannot be undone.</p>
-          <button type="button" onClick={() => handleDelete(deleteId)}>
-            Delete
-          </button>
-          <button type="button" onClick={() => setDeleteId(null)}>
-            Cancel
-          </button>
-        </dialog>
-      )}
       <ul>
         {newestFirst.map((entry) => (
           <li key={entry.id}>
@@ -132,20 +121,36 @@ export default function Overview() {
 
                 {showEmptyError && <p>Please fill in title and text.</p>}
 
-                <button type="submit">Save</button>
-                <button type="button" onClick={() => setEditingId(null)}>
-                  Cancel
-                </button>
-                <button type="button" onClick={() => setDeleteId(entry.id)}>
-                  Delete
-                </button>
+                {deleteId === entry.id ? (
+                  <>
+                    <p>Delete this entry permanently? This cannot be undone.</p>
+                    <button type="button" onClick={() => handleDelete(entry.id)}>
+                      Delete
+                    </button>
+                    <button type="button" onClick={() => setDeleteId(null)}>
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button type="submit">Save</button>
+                    <button type="button" onClick={() => setEditingId(null)}>
+                      Cancel
+                    </button>
+                    <button type="button" onClick={() => setDeleteId(entry.id)}>
+                      Delete
+                    </button>
+                  </>
+                )}
               </form>
             ) : (
               <>
                 <span>{entry.date.slice(0, 10)}</span>
                 <h3>{entry.title}</h3>
                 <p>{entry.text.slice(0, 100)}</p>
-                <button type="button" onClick={() => startEdit(entry)}>Edit</button>
+                <button type="button" onClick={() => startEdit(entry)}>
+                  Edit
+                </button>
               </>
             )}
           </li>

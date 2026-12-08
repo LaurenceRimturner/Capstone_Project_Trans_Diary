@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SWRConfig } from "swr";
 import Overview from "../components/Overview/Overview";
@@ -191,53 +191,52 @@ test("saving with an empty date does not send a date", async () => {
   );
 });
 
-async function openDeleteDialog() {
+async function openDeleteQuestion() {
   await openEdit();
   await userEvent.click(screen.getByRole("button", { name: "Delete" }));
-  return screen.getByRole("dialog");
 }
 
 test("Delete asks for confirmation and does not delete yet", async () => {
-  const dialog = await openDeleteDialog();
+  await openDeleteQuestion();
 
-  expect(dialog).toHaveTextContent(
-    "Delete this entry permanently? This cannot be undone.",
-  );
-  expect(within(dialog).getByRole("button", { name: "Delete" })).toBeInTheDocument();
+  expect(
+    screen.getByText("Delete this entry permanently? This cannot be undone."),
+  ).toBeInTheDocument();
   expect(deleteEntry).not.toHaveBeenCalled();
 });
 
 test("confirming deletes the entry, shows the alert and removes it from the list", async () => {
-  const dialog = await openDeleteDialog();
+  await openDeleteQuestion();
   vi.mocked(deleteEntry).mockResolvedValue(undefined);
   vi.mocked(getEntries).mockResolvedValue([
     { id: "2", title: "Other entry", text: "Text", date: "2026-02-01" },
   ]);
 
-  await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete" }));
 
   expect(deleteEntry).toHaveBeenCalledWith("1");
   expect(await screen.findByRole("alert")).toHaveTextContent("Entry deleted.");
   expect(screen.queryByText("Invented title")).not.toBeInTheDocument();
   expect(screen.getByText("Other entry")).toBeInTheDocument();
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
-test("Cancel in the dialog keeps the entry", async () => {
-  const dialog = await openDeleteDialog();
+test("Cancel in the question keeps the entry", async () => {
+  await openDeleteQuestion();
 
-  await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
   expect(deleteEntry).not.toHaveBeenCalled();
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Delete this entry permanently? This cannot be undone."),
+  ).not.toBeInTheDocument();
   expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
 });
 
 test("a failed deletion shows the alert and keeps the entry", async () => {
-  const dialog = await openDeleteDialog();
+  await openDeleteQuestion();
   vi.mocked(deleteEntry).mockRejectedValue(new Error("failed"));
 
-  await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete" }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Could not delete your entry. Please try again.",
