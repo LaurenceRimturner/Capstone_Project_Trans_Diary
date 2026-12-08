@@ -235,7 +235,12 @@ test("PUT stores the date of the last change", async () => {
     title: "Invented title",
     text: "Invented text",
   });
-  const createdAt = entryOfA.updatedAt;
+  const oldDate = new Date("2020-01-01");
+  await entryModel.updateOne(
+    { _id: entryOfA.id },
+    { updatedAt: oldDate },
+    { timestamps: false },
+  );
   signInAs("user-a");
 
   await request(app)
@@ -243,7 +248,7 @@ test("PUT stores the date of the last change", async () => {
     .send({ title: "Invented new title", text: "Invented text" });
 
   const stored = await entryModel.findById(entryOfA.id);
-  expect(stored!.updatedAt.getTime()).toBeGreaterThan(createdAt.getTime());
+  expect(stored!.updatedAt.getTime()).toBeGreaterThan(oldDate.getTime());
 });
 
 test("PUT returns 403 and changes nothing when user A edits an entry of user B", async () => {

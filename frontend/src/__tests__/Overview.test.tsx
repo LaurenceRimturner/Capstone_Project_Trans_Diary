@@ -174,3 +174,18 @@ test("Cancel closes the form and changes nothing", async () => {
   expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
   expect(screen.getByText("Invented title")).toBeInTheDocument();
 });
+
+test("saving with an empty date does not send a date", async () => {
+  await openEdit();
+  vi.mocked(updateEntry).mockResolvedValue(inventedEntry);
+
+  await userEvent.clear(screen.getByLabelText("Date"));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(updateEntry).toHaveBeenCalledWith(
+    "1",
+    "Invented title",
+    "Invented text",
+    undefined,
+  );
+});

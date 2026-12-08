@@ -42,7 +42,7 @@ export default function Overview() {
     setShowEmptyError(false);
 
     try {
-      await updateEntry(editingId, title, text, date);
+      await updateEntry(editingId, title, text, date || undefined);
       setEditingId(null);
       await mutate();
       setAlert("Entry updated.");

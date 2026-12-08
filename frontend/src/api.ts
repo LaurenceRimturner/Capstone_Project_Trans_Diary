@@ -28,7 +28,7 @@ export const updateEntry = async (
   id: string,
   title: string,
   text: string,
-  date: string,
+  date?: string,
 ): Promise<Entry> => {
   const res = await fetch(`/api/entries/${id}`, {
     method: "PUT",
