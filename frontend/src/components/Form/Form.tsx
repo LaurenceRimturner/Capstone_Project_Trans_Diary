@@ -69,10 +69,7 @@ export default function Form({ onSaved }: FormProps) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      <p>{title.length}/100</p>
-      {showEmptyError && title.trim() === "" && (
-        <p>Please fill in title and text.</p>
-      )}
+      {showEmptyError && title.trim() === "" && <p>Please fill in title.</p>}
 
       <label htmlFor="text">Text</label>
       <textarea
@@ -81,9 +78,7 @@ export default function Form({ onSaved }: FormProps) {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      {showEmptyError && text.trim() === "" && (
-        <p>Please fill in title and text.</p>
-      )}
+      {showEmptyError && text.trim() === "" && <p>Please fill in text.</p>}
 
       <button disabled={isSaving} type="submit">
         Save
