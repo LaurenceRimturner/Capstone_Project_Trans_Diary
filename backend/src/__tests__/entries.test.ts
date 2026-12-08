@@ -207,3 +207,140 @@ test("lists the entries of the user newest first by their date", async () => {
     "Oldest entry",
   ]);
 });
+
+test("PUT updates title, text and date of the owner's entry", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented old title",
+    text: "Invented old text",
+    date: new Date("2026-01-01"),
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send({ title: "Invented new title", text: "Invented new text", date: "2026-02-02" });
+
+  expect(response.status).toBe(200);
+  expect(response.body.title).toBe("Invented new title");
+  expect(response.body.text).toBe("Invented new text");
+  expect(response.body.date.slice(0, 10)).toBe("2026-02-02");
+  const stored = await entryModel.findById(entryOfA.id);
+  expect(stored?.title).toBe("Invented new title");
+});
+
+test("PUT stores the date of the last change", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  const createdAt = entryOfA.updatedAt;
+  signInAs("user-a");
+
+  await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send({ title: "Invented new title", text: "Invented text" });
+
+  const stored = await entryModel.findById(entryOfA.id);
+  expect(stored!.updatedAt.getTime()).toBeGreaterThan(createdAt.getTime());
+});
+
+test("PUT returns 403 and changes nothing when user A edits an entry of user B", async () => {
+  const entryOfB = await entryModel.create({
+    owner: "user-b",
+    title: "Invented entry of B",
+    text: "Invented text of B",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${entryOfB.id}`)
+    .send({ title: "Changed by A", text: "Changed by A" });
+
+  expect(response.status).toBe(403);
+  const stored = await entryModel.findById(entryOfB.id);
+  expect(stored?.title).toBe("Invented entry of B");
+  expect(stored?.owner).toBe("user-b");
+});
+
+test("PUT ignores an owner sent in the body", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send({ title: "T", text: "X", owner: "user-b" });
+
+  const stored = await entryModel.findById(entryOfA.id);
+  expect(stored?.owner).toBe("user-a");
+});
+
+test("PUT returns 404 when the id is not valid", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put("/api/entries/not-an-id")
+    .send({ title: "T", text: "X" });
+
+  expect(response.status).toBe(404);
+});
+
+test("PUT returns 404 when the entry does not exist", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${new mongoose.Types.ObjectId().toString()}`)
+    .send({ title: "T", text: "X" });
+
+  expect(response.status).toBe(404);
+});
+
+test.each([
+  ["empty title", { title: "", text: "X" }],
+  ["whitespace title", { title: "   ", text: "X" }],
+  ["missing title", { text: "X" }],
+  ["empty text", { title: "T", text: "" }],
+  ["whitespace text", { title: "T", text: "   " }],
+  ["missing text", { title: "T" }],
+  ["title longer than 100 characters", { title: "a".repeat(101), text: "X" }],
+  ["text longer than 5000 characters", { title: "T", text: "a".repeat(5001) }],
+  ["invalid date", { title: "T", text: "X", date: "not-a-date" }],
+])("PUT returns 400 and keeps the entry unchanged for %s", async (_name, body) => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send(body);
+
+  expect(response.status).toBe(400);
+  const stored = await entryModel.findById(entryOfA.id);
+  expect(stored?.title).toBe("Invented title");
+  expect(stored?.text).toBe("Invented text");
+});
+
+test("PUT returns 401 when nobody is signed in", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  vi.mocked(auth.api.getSession).mockResolvedValue(null as never);
+
+  const response = await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send({ title: "T", text: "X" });
+
+  expect(response.status).toBe(401);
+  const stored = await entryModel.findById(entryOfA.id);
+  expect(stored?.title).toBe("Invented title");
+});
