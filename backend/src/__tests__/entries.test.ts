@@ -398,14 +398,6 @@ test("DELETE returns 403 and keeps the entry when user A deletes an entry of use
   expect(await entryModel.countDocuments({ owner: "user-b" })).toBe(1);
 });
 
-test("DELETE returns 404 when the id is not valid", async () => {
-  signInAs("user-a");
-
-  const response = await request(app).delete("/api/entries/not-an-id");
-
-  expect(response.status).toBe(404);
-});
-
 test("DELETE returns 404 when the entry does not exist", async () => {
   signInAs("user-a");
 

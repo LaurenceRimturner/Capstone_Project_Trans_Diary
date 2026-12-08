@@ -106,11 +106,6 @@ entriesRouter.put("/:id", async (request, response) => {
 entriesRouter.delete("/:id", async (request, response) => {
   const owner = response.locals.userId as string;
 
-  if (!isValidObjectId(request.params.id)) {
-    response.status(404).json({ error: "Entry not found" });
-    return;
-  }
-
   const entry = await entryModel.findById(request.params.id);
   if (!entry) {
     response.status(404).json({ error: "Entry not found" });

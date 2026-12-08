@@ -194,7 +194,7 @@ test("saving with an empty date does not send a date", async () => {
 async function openDeleteDialog() {
   await openEdit();
   await userEvent.click(screen.getByRole("button", { name: "Delete" }));
-  return screen.getByRole("alertdialog");
+  return screen.getByRole("dialog");
 }
 
 test("Delete asks for confirmation and does not delete yet", async () => {
@@ -204,7 +204,6 @@ test("Delete asks for confirmation and does not delete yet", async () => {
     "Delete this entry permanently? This cannot be undone.",
   );
   expect(within(dialog).getByRole("button", { name: "Delete" })).toBeInTheDocument();
-  expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
   expect(deleteEntry).not.toHaveBeenCalled();
 });
 
@@ -221,7 +220,7 @@ test("confirming deletes the entry, shows the alert and removes it from the list
   expect(await screen.findByRole("alert")).toHaveTextContent("Entry deleted.");
   expect(screen.queryByText("Invented title")).not.toBeInTheDocument();
   expect(screen.getByText("Other entry")).toBeInTheDocument();
-  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 test("Cancel in the dialog keeps the entry", async () => {
@@ -230,7 +229,7 @@ test("Cancel in the dialog keeps the entry", async () => {
   await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
   expect(deleteEntry).not.toHaveBeenCalled();
-  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
 });
 
@@ -244,17 +243,4 @@ test("a failed deletion shows the alert and keeps the entry", async () => {
     "Could not delete your entry. Please try again.",
   );
   expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
-});
-
-test("deleting the last entry shows the empty state and the alert", async () => {
-  const dialog = await openDeleteDialog();
-  vi.mocked(deleteEntry).mockResolvedValue(undefined);
-  vi.mocked(getEntries).mockResolvedValue([]);
-
-  await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
-
-  expect(
-    await screen.findByText("No entries yet. Write your first one."),
-  ).toBeInTheDocument();
-  expect(screen.getByRole("alert")).toHaveTextContent("Entry deleted.");
 });

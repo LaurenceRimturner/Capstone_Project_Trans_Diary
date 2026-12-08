@@ -79,12 +79,7 @@ export default function Overview() {
   }
 
   if (entries.length === 0) {
-    return (
-      <>
-        {alert && <p role="alert">{alert}</p>}
-        <p>No entries yet. Write your first one.</p>
-      </>
-    );
+    return <p>No entries yet. Write your first one.</p>;
   }
 
   const newestFirst = [...entries].sort((a, b) => b.date.localeCompare(a.date));
@@ -93,21 +88,15 @@ export default function Overview() {
     <>
       {alert && <p role="alert">{alert}</p>}
       {deleteId !== null && (
-        <div
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="delete-dialog-title"
-        >
-          <p id="delete-dialog-title">
-            Delete this entry permanently? This cannot be undone.
-          </p>
+        <dialog open>
+          <p>Delete this entry permanently? This cannot be undone.</p>
           <button type="button" onClick={() => handleDelete(deleteId)}>
             Delete
           </button>
-          <button type="button" autoFocus onClick={() => setDeleteId(null)}>
+          <button type="button" onClick={() => setDeleteId(null)}>
             Cancel
           </button>
-        </div>
+        </dialog>
       )}
       <ul>
         {newestFirst.map((entry) => (
