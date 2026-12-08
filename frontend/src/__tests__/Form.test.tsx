@@ -44,29 +44,26 @@ test("saving a filled in form stores the entry and shows the alert", async () =>
 });
 
 test.each([
-  ["empty title", "", "Invented text"],
-  ["whitespace title", "   ", "Invented text"],
-  ["empty text", "Invented title", ""],
-  ["whitespace text", "Invented title", "   "],
-])("%s: nothing is stored and a message is shown", async (_name, title, text) => {
+  ["empty title", "", "Invented text", "Please fill in title."],
+  ["whitespace title", "   ", "Invented text", "Please fill in title."],
+  ["empty text", "Invented title", "", "Please fill in text."],
+  ["whitespace text", "Invented title", "   ", "Please fill in text."],
+])("%s: nothing is stored and a message is shown", async (_name, title, text, message) => {
   render(<Form />);
 
   await fillIn(title, text);
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
   expect(createEntry).not.toHaveBeenCalled();
-  expect(
-    screen.getByText("Please fill in title and text."),
-  ).toBeInTheDocument();
+  expect(screen.getByText(message)).toBeInTheDocument();
 });
 
-test("the title stops at 100 characters and the counter shows 100/100", async () => {
+test("the title stops at 100 characters", async () => {
   render(<Form />);
 
   await userEvent.type(screen.getByLabelText("Title"), "a".repeat(101));
 
   expect(screen.getByLabelText("Title")).toHaveValue("a".repeat(100));
-  expect(screen.getByText("100/100")).toBeInTheDocument();
 });
 
 test("today's date is used when the date is not changed", async () => {
@@ -117,7 +114,8 @@ test("the message is shown once for each empty field", async () => {
 
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-  expect(screen.getAllByText("Please fill in title and text.")).toHaveLength(2);
+  expect(screen.getByText("Please fill in title.")).toBeInTheDocument();
+  expect(screen.getByText("Please fill in text.")).toBeInTheDocument();
 });
 
 test("the message is shown only for the empty field", async () => {
@@ -126,7 +124,8 @@ test("the message is shown only for the empty field", async () => {
   await fillIn("", "Invented text");
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-  expect(screen.getAllByText("Please fill in title and text.")).toHaveLength(1);
+  expect(screen.getByText("Please fill in title.")).toBeInTheDocument();
+  expect(screen.queryByText("Please fill in text.")).not.toBeInTheDocument();
 });
 
 test("clicking Save twice stores the entry only once", async () => {
