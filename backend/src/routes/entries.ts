@@ -69,7 +69,7 @@ entriesRouter.post("/", async (request, response) => {
 });
 
 entriesRouter.put("/:id", async (request, response) => {
-  const userId = response.locals.userId as string;
+  const owner = response.locals.userId as string;
   const { title, text, date } = request.body ?? {};
 
   if (!isValidObjectId(request.params.id)) {
@@ -83,7 +83,7 @@ entriesRouter.put("/:id", async (request, response) => {
     return;
   }
 
-  if (entry.owner !== userId) {
+  if (entry.owner !== owner) {
     response.status(403).json({ error: "Forbidden" });
     return;
   }
