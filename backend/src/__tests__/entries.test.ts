@@ -349,3 +349,83 @@ test("PUT returns 401 when nobody is signed in", async () => {
   const stored = await entryModel.findById(entryOfA.id);
   expect(stored?.title).toBe("Invented title");
 });
+
+test("DELETE removes the owner's entry", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app).delete(`/api/entries/${entryOfA.id}`);
+
+  expect(response.status).toBe(204);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("DELETE only removes the chosen entry", async () => {
+  const first = await entryModel.create({
+    owner: "user-a",
+    title: "First",
+    text: "Invented text",
+  });
+  await entryModel.create({
+    owner: "user-a",
+    title: "Second",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  await request(app).delete(`/api/entries/${first.id}`);
+
+  const left = await entryModel.find({ owner: "user-a" });
+  expect(left).toHaveLength(1);
+  expect(left[0].title).toBe("Second");
+});
+
+test("DELETE returns 403 and keeps the entry when user A deletes an entry of user B", async () => {
+  const entryOfB = await entryModel.create({
+    owner: "user-b",
+    title: "Invented entry of B",
+    text: "Invented text of B",
+  });
+  signInAs("user-a");
+
+  const response = await request(app).delete(`/api/entries/${entryOfB.id}`);
+
+  expect(response.status).toBe(403);
+  expect(await entryModel.countDocuments({ owner: "user-b" })).toBe(1);
+});
+
+test("DELETE returns 404 when the id is not valid", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).delete("/api/entries/not-an-id");
+
+  expect(response.status).toBe(404);
+});
+
+test("DELETE returns 404 when the entry does not exist", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).delete(
+    `/api/entries/${new mongoose.Types.ObjectId().toString()}`,
+  );
+
+  expect(response.status).toBe(404);
+});
+
+test("DELETE returns 401 when nobody is signed in", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  vi.mocked(auth.api.getSession).mockResolvedValue(null as never);
+
+  const response = await request(app).delete(`/api/entries/${entryOfA.id}`);
+
+  expect(response.status).toBe(401);
+  expect(await entryModel.countDocuments()).toBe(1);
+});

@@ -102,3 +102,27 @@ entriesRouter.put("/:id", async (request, response) => {
 
   response.json(toEntry(entry));
 });
+
+entriesRouter.delete("/:id", async (request, response) => {
+  const owner = response.locals.userId as string;
+
+  if (!isValidObjectId(request.params.id)) {
+    response.status(404).json({ error: "Entry not found" });
+    return;
+  }
+
+  const entry = await entryModel.findById(request.params.id);
+  if (!entry) {
+    response.status(404).json({ error: "Entry not found" });
+    return;
+  }
+
+  if (entry.owner !== owner) {
+    response.status(403).json({ error: "Forbidden" });
+    return;
+  }
+
+  await entry.deleteOne();
+
+  response.status(204).send();
+});
