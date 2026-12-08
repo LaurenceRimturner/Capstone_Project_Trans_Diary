@@ -1,10 +1,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { createEntry } from "../../api";
+import type { FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
-export default function Form() {
+export default function Form({ onSaved }: FormProps) {
   const [date, setDate] = useState(today());
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
@@ -34,6 +35,7 @@ export default function Form() {
       await createEntry({ date, title, text });
       resetForm();
       setAlert("Entry saved.");
+      onSaved?.();
     } catch {
       setAlert("Could not save your entry. Please try again.");
     } finally {

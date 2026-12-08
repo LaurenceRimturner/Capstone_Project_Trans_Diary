@@ -12,17 +12,18 @@ So that I can quickly find events and keep track of my progress
 
 - Overview is the start page after sign in.
 - Entries are sorted by date, newest first.
-- Each row shows: date, category label, title and the first 100 characters of the text.
-- Clicking a row opens the full entry.
-- Button "New entry" leads to story 02.
+- Each row shows: date, title and the first 100 characters of the text (the category label is added by the category story).
+- Out of scope: grouping entries by day (separate story "BONUS: Group entries by day").
+- Out of scope: opening a single entry (separate story "BONUS: See a single entry in full").
+- The entry form (story 02) is on the same page, above the list. After saving, the list is reloaded.
 
 ## Acceptance criteria
 
 - [ ] Given I have entries, then they are listed newest first by their date.
-- [ ] Given I have no entries, then I see "No entries yet. Write your first one." and a "New entry" button.
+- [ ] Given I have no entries, then I see "No entries yet. Write your first one."
 - [ ] Given entries are loading, then I see "Loading entries…".
 - [ ] Given loading fails, then I see "Could not load your entries." and a "Retry" button.
-- [ ] Given I click an entry, then I see its full title, text, category, date and mood.
+- [ ] Given I save a new entry, then it appears in the list without reloading the page.
 - [ ] Given I only see my own entries, never those of other users.
 - [ ] Given I am signed in as user A, when I request an entry of user B via the API, then the API responds with 403 and no data.
 - [ ] Given I am signed out, when I open any diary route, then I am redirected to the sign-in page.
@@ -30,5 +31,5 @@ So that I can quickly find events and keep track of my progress
 ## Tasks
 
 - [ ] Backend: `GET /api/entries`, `GET /api/entries/:id` (owner only)
-- [ ] Frontend: overview page and detail view with SWR, routes in `src/App.tsx` (signed-out users are redirected to the sign-in page)
-- [ ] Tests: sorting, empty state, loading, error and retry, detail view, 403 for foreign data, redirect when signed out
+- [ ] Frontend: overview page with SWR, routes in `src/App.tsx` (signed-out users are redirected to the sign-in page)
+- [ ] Tests: sorting, empty state, loading, error and retry, 403 for foreign data, redirect when signed out

@@ -151,3 +151,32 @@ test("clicking Save twice stores the entry only once", async () => {
   });
   expect(await screen.findByRole("alert")).toHaveTextContent("Entry saved.");
 });
+
+test("onSaved is called after the entry was saved", async () => {
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "1",
+    title: "Invented title",
+    text: "Invented text",
+    date: today(),
+  });
+  const onSaved = vi.fn();
+  render(<Form onSaved={onSaved} />);
+
+  await fillIn("Invented title", "Invented text");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  await screen.findByRole("alert");
+  expect(onSaved).toHaveBeenCalledTimes(1);
+});
+
+test("onSaved is not called when saving fails", async () => {
+  vi.mocked(createEntry).mockRejectedValue(new Error("network"));
+  const onSaved = vi.fn();
+  render(<Form onSaved={onSaved} />);
+
+  await fillIn("Invented title", "Invented text");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  await screen.findByRole("alert");
+  expect(onSaved).not.toHaveBeenCalled();
+});
