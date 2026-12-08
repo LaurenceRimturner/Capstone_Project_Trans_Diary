@@ -40,3 +40,12 @@ export const updateEntry = async (
   }
   return res.json();
 };
+
+export const deleteEntry = async (id: string) => {
+  const res = await fetch(`/api/entries/${id}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) {
+    throw new Error("Could not delete entry");
+  }
+};

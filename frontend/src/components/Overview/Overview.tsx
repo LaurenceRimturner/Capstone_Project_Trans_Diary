@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import useSWR from "swr";
-import { getEntries, updateEntry } from "../../api";
+import { getEntries, updateEntry, deleteEntry } from "../../api";
 import type { Entry } from "../../types";
 
 export default function Overview() {
@@ -18,6 +18,7 @@ export default function Overview() {
   const [text, setText] = useState("");
   const [showEmptyError, setShowEmptyError] = useState(false);
   const [alert, setAlert] = useState("");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   function startEdit(entry: Entry) {
     setEditingId(entry.id);
@@ -51,6 +52,19 @@ export default function Overview() {
     }
   }
 
+  async function handleDelete(id: string) {
+    setDeleteId(null);
+    setAlert("");
+    try {
+      await deleteEntry(id);
+      setEditingId(null);
+      await mutate();
+      setAlert("Entry deleted.");
+    } catch {
+      setAlert("Could not delete your entry. Please try again.");
+    }
+  }
+
   if (isLoading) {
     return <p>Loading entries…</p>;
   }
@@ -65,7 +79,12 @@ export default function Overview() {
   }
 
   if (entries.length === 0) {
-    return <p>No entries yet. Write your first one.</p>;
+    return (
+      <>
+        {alert && <p role="alert">{alert}</p>}
+        <p>No entries yet. Write your first one.</p>
+      </>
+    );
   }
 
   const newestFirst = [...entries].sort((a, b) => b.date.localeCompare(a.date));
@@ -73,6 +92,23 @@ export default function Overview() {
   return (
     <>
       {alert && <p role="alert">{alert}</p>}
+      {deleteId !== null && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+        >
+          <p id="delete-dialog-title">
+            Delete this entry permanently? This cannot be undone.
+          </p>
+          <button type="button" onClick={() => handleDelete(deleteId)}>
+            Delete
+          </button>
+          <button type="button" autoFocus onClick={() => setDeleteId(null)}>
+            Cancel
+          </button>
+        </div>
+      )}
       <ul>
         {newestFirst.map((entry) => (
           <li key={entry.id}>
@@ -111,13 +147,16 @@ export default function Overview() {
                 <button type="button" onClick={() => setEditingId(null)}>
                   Cancel
                 </button>
+                <button type="button" onClick={() => setDeleteId(entry.id)}>
+                  Delete
+                </button>
               </form>
             ) : (
               <>
                 <span>{entry.date.slice(0, 10)}</span>
                 <h3>{entry.title}</h3>
                 <p>{entry.text.slice(0, 100)}</p>
-                <button onClick={() => startEdit(entry)}>Edit</button>
+                <button type="button" onClick={() => startEdit(entry)}>Edit</button>
               </>
             )}
           </li>
