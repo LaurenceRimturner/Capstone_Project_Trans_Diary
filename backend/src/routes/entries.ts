@@ -69,7 +69,7 @@ entriesRouter.post("/", async (request, response) => {
 });
 
 entriesRouter.put("/:id", async (request, response) => {
-  const userId = response.locals.userId as string;
+  const owner = response.locals.userId as string;
   const { title, text, date } = request.body ?? {};
 
   if (!isValidObjectId(request.params.id)) {
@@ -83,7 +83,7 @@ entriesRouter.put("/:id", async (request, response) => {
     return;
   }
 
-  if (entry.owner !== userId) {
+  if (entry.owner !== owner) {
     response.status(403).json({ error: "Forbidden" });
     return;
   }
@@ -101,4 +101,23 @@ entriesRouter.put("/:id", async (request, response) => {
   await entry.save();
 
   response.json(toEntry(entry));
+});
+
+entriesRouter.delete("/:id", async (request, response) => {
+  const owner = response.locals.userId as string;
+
+  const entry = await entryModel.findById(request.params.id);
+  if (!entry) {
+    response.status(404).json({ error: "Entry not found" });
+    return;
+  }
+
+  if (entry.owner !== owner) {
+    response.status(403).json({ error: "Forbidden" });
+    return;
+  }
+
+  await entry.deleteOne();
+
+  response.status(204).send();
 });
