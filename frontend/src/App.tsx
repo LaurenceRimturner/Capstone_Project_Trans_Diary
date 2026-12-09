@@ -66,6 +66,7 @@ export default function App() {
   return (
     <main className="mx-auto max-w-page p-21">
       <Header onLogout={logout} />
+      <div id="notifications" />
       <Form onSaved={() => mutate("/api/entries")} />
       <Overview />
     </main>

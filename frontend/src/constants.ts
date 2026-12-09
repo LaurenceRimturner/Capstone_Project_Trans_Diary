@@ -1,1 +1,1 @@
-export const ALERT_DURATION = 5000;
+export const ALERT_DURATION = 3000;
