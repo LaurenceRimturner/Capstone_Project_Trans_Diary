@@ -2,6 +2,9 @@
 .claude/settings.local.json
 CLAUDE.local.md
 
+# Design drafts (local reference only)
+design/
+
 # Environment / secrets
 .env*
 !.env.example
