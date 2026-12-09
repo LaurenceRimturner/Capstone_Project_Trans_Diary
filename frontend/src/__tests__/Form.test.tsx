@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Form from "../components/Form/Form";
+import { ALERT_DURATION } from "../constants";
 import { createEntry } from "../api";
 import type { Entry } from "../types";
 
@@ -44,10 +45,10 @@ test("saving a filled in form stores the entry and shows the alert", async () =>
 });
 
 test.each([
-  ["empty title", "", "Invented text", "Bitte Titel ausfüllen."],
-  ["whitespace title", "   ", "Invented text", "Bitte Titel ausfüllen."],
-  ["empty text", "Invented title", "", "Bitte Text ausfüllen."],
-  ["whitespace text", "Invented title", "   ", "Bitte Text ausfüllen."],
+  ["empty title", "", "Invented text", "Titel oder Text fehlt."],
+  ["whitespace title", "   ", "Invented text", "Titel oder Text fehlt."],
+  ["empty text", "Invented title", "", "Titel oder Text fehlt."],
+  ["whitespace text", "Invented title", "   ", "Titel oder Text fehlt."],
 ])("%s: nothing is stored and a message is shown", async (_name, title, text, message) => {
   render(<Form />);
 
@@ -109,25 +110,6 @@ test("cancel with unsaved input stores nothing and clears the form", async () =>
   expect(screen.getByLabelText("Text")).toHaveValue("");
 });
 
-test("the message is shown once for each empty field", async () => {
-  render(<Form />);
-
-  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
-
-  expect(screen.getByText("Bitte Titel ausfüllen.")).toBeInTheDocument();
-  expect(screen.getByText("Bitte Text ausfüllen.")).toBeInTheDocument();
-});
-
-test("the message is shown only for the empty field", async () => {
-  render(<Form />);
-
-  await fillIn("", "Invented text");
-  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
-
-  expect(screen.getByText("Bitte Titel ausfüllen.")).toBeInTheDocument();
-  expect(screen.queryByText("Bitte Text ausfüllen.")).not.toBeInTheDocument();
-});
-
 test("clicking Speichern twice stores the entry only once", async () => {
   let finishSaving: (entry: Entry) => void = () => {};
   vi.mocked(createEntry).mockReturnValue(
@@ -178,4 +160,55 @@ test("onSaved is not called when saving fails", async () => {
 
   await screen.findByRole("alert");
   expect(onSaved).not.toHaveBeenCalled();
+});
+
+test("saving without title or text shows an error alert", async () => {
+  render(<Form />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  const alert = screen.getByRole("alert");
+  expect(alert).toHaveTextContent("Titel oder Text fehlt.");
+  expect(alert).toHaveAttribute("data-type", "error");
+  expect(createEntry).not.toHaveBeenCalled();
+});
+
+test("a saved entry shows a success alert", async () => {
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "1",
+    title: "Invented title",
+    text: "Invented text",
+    date: today(),
+  });
+  render(<Form />);
+
+  await fillIn("Invented title", "Invented text");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(await screen.findByRole("alert")).toHaveAttribute("data-type", "success");
+});
+
+test("a failed save shows an error alert", async () => {
+  vi.mocked(createEntry).mockRejectedValue(new Error("failed"));
+  render(<Form />);
+
+  await fillIn("Invented title", "Invented text");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(await screen.findByRole("alert")).toHaveAttribute("data-type", "error");
+});
+
+test("the alert disappears after a while", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  render(<Form />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+  expect(screen.getByRole("alert")).toBeInTheDocument();
+
+  act(() => {
+    vi.advanceTimersByTime(ALERT_DURATION);
+  });
+
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  vi.useRealTimers();
 });

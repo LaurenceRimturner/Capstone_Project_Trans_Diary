@@ -138,3 +138,31 @@
     color-scheme: dark;
   }
 }
+
+@layer base {
+  [role="alert"] {
+    position: fixed;
+    top: var(--spacing-21);
+    right: var(--spacing-21);
+    z-index: 30;
+    max-width: calc(100% - 2 * var(--spacing-21));
+    padding: var(--spacing-8) var(--spacing-13);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+  }
+}
+
+@layer base {
+  [role="alert"][data-type="success"] {
+    color: var(--color-success);
+    border-color: var(--color-success);
+  }
+
+  [role="alert"][data-type="error"] {
+    color: var(--color-error);
+    border-color: var(--color-error);
+  }
+}

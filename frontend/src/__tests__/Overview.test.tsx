@@ -147,7 +147,7 @@ test.each([
 
   expect(updateEntry).not.toHaveBeenCalled();
   expect(
-    screen.getByText("Bitte Titel und Text ausfüllen."),
+    screen.getByText("Titel oder Text fehlt."),
   ).toBeInTheDocument();
 });
 
