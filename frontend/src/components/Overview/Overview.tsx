@@ -42,7 +42,7 @@ export default function Overview() {
     setAlert(null);
 
     if (title.trim() === "" || text.trim() === "") {
-      setAlert({ message: "Titel oder Text fehlt.", type: "error" });
+      setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
 
