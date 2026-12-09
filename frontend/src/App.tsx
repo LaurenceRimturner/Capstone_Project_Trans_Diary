@@ -1,5 +1,6 @@
+import { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
 import { useSWRConfig } from "swr";
-import "./App.css";
 import { authClient } from "./auth-client";
 import Form from "./components/Form/Form";
 import Overview from "./components/Overview/Overview";
@@ -12,6 +13,15 @@ export default function App() {
   } = authClient.useSession();
 
   const { mutate } = useSWRConfig();
+
+  const mainRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const context = gsap.context(() => {
+      gsap.from(mainRef.current, { opacity: 0, y: 13, duration: 0.5 });
+    });
+    return () => context.revert();
+  }, []);
 
   const signInFailed = window.location.search.includes("error");
 
@@ -31,21 +41,21 @@ export default function App() {
 
   if (isPending) {
     return (
-      <main>
+      <main ref={mainRef} className="mx-auto max-w-[680px] p-21">
         <p>Loading...</p>
       </main>
     );
   }
   if (authClientError) {
     return (
-      <main>
+      <main ref={mainRef} className="mx-auto max-w-[680px] p-21">
         <p>Couldn't connect.</p>
       </main>
     );
   }
   if (!session) {
     return (
-      <main>
+      <main ref={mainRef} className="mx-auto max-w-[680px] p-21">
         <h1>Trans Diary</h1>
         {signInFailed && (
           <p role="alert">
@@ -63,7 +73,7 @@ export default function App() {
   }
 
   return (
-    <main>
+    <main ref={mainRef} className="mx-auto max-w-[680px] p-21">
       <h1>Trans Diary</h1>
       <h3>Hello {session.user.name}</h3>
       <button onClick={logout}>

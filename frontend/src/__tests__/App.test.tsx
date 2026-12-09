@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import gsap from "gsap";
 import { SWRConfig } from "swr";
 import App from "../App";
 import { authClient } from "../auth-client";
@@ -180,4 +181,15 @@ test("when signing out fails the page is not reloaded", async () => {
 
   await waitFor(() => expect(authClient.signOut).toHaveBeenCalled());
   expect(reload).not.toHaveBeenCalled();
+});
+
+test("the page fades in", () => {
+  const from = vi.spyOn(gsap, "from");
+  setSession(null);
+  render(<App />);
+
+  expect(from).toHaveBeenCalledWith(
+    screen.getByRole("main"),
+    expect.objectContaining({ opacity: 0 }),
+  );
 });

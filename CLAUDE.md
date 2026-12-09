@@ -20,7 +20,7 @@ Monorepo with two independent npm projects (no root `package.json`); run command
 
 ## Stack
 
-Currently installed: React 19, TypeScript, Vite, ESLint and better-auth in `frontend/`; Express, dotenv, TypeScript (tsx, `tsc`), Mongoose, better-auth, Vitest, Supertest and `mongodb-memory-server` in `backend/`.
+Currently installed: React 19, TypeScript, Vite, ESLint, better-auth, Tailwind CSS v4 (tokens in `src/styles/variables.css`), GSAP and bundled Fontsource fonts in `frontend/`; Express, dotenv, TypeScript (tsx, `tsc`), Mongoose, better-auth, Vitest, Supertest and `mongodb-memory-server` in `backend/`.
 
 Target stack, **not set up yet** – each part is added by its own issue, do not assume it exists:
 

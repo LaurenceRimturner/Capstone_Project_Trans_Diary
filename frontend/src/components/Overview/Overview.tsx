@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import type { FormEvent } from "react";
 import useSWR from "swr";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
@@ -19,6 +20,23 @@ export default function Overview() {
   const [showEmptyError, setShowEmptyError] = useState(false);
   const [alert, setAlert] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const hasEntries = !!entries && entries.length > 0;
+
+  useLayoutEffect(() => {
+    if (!listRef.current) {
+      return;
+    }
+    const context = gsap.context(() => {
+      gsap.from(listRef.current!.querySelectorAll("li"), {
+        opacity: 0,
+        y: 13,
+        duration: 0.5,
+        stagger: 0.08,
+      });
+    });
+    return () => context.revert();
+  }, [hasEntries]);
 
   function startEdit(entry: Entry) {
     setEditingId(entry.id);
@@ -87,9 +105,12 @@ export default function Overview() {
   return (
     <>
       {alert && <p role="alert">{alert}</p>}
-      <ul>
+      <ul ref={listRef} className="list-none p-0">
         {newestFirst.map((entry) => (
-          <li key={entry.id}>
+          <li
+            key={entry.id}
+            className="mb-13 rounded-md border border-border bg-surface p-21"
+          >
             {editingId === entry.id ? (
               <form onSubmit={handleSubmit}>
                 <h2>Edit entry</h2>

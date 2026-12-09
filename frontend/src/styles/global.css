@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "./variables.css";
+
+@layer base {
+  body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.618;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: var(--text-2xl);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+  }
+
+  button {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-8) var(--spacing-13);
+    cursor: pointer;
+  }
+
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-8);
+  }
+}

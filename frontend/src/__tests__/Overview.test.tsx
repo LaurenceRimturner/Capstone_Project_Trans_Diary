@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import gsap from "gsap";
 import { SWRConfig } from "swr";
 import Overview from "../components/Overview/Overview";
 import { getEntries, updateEntry, deleteEntry } from "../api";
@@ -242,4 +243,20 @@ test("a failed deletion shows the alert and keeps the entry", async () => {
     "Could not delete your entry. Please try again.",
   );
   expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
+});
+
+test("the entry cards fade in one after another", async () => {
+  const from = vi.spyOn(gsap, "from");
+  vi.mocked(getEntries).mockResolvedValue([
+    { id: "1", title: "First entry", text: "Text", date: "2026-02-01" },
+    { id: "2", title: "Second entry", text: "Text", date: "2026-03-01" },
+  ]);
+  renderOverview();
+
+  await screen.findAllByRole("listitem");
+
+  expect(from).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ opacity: 0, stagger: expect.any(Number) }),
+  );
 });
