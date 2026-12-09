@@ -167,3 +167,15 @@
     min-height: calc(var(--spacing-34) + var(--spacing-5));
   }
 }
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer base {
+  [role="alert"] {
+    animation: fade-in var(--duration-fast) var(--ease-out);
+  }
+}

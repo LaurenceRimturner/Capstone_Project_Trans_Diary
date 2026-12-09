@@ -72,6 +72,10 @@ export default function Overview() {
     }
   }
 
+  const notification = alert && (
+    <Notification message={alert.message} type={alert.type} />
+  );
+
   if (isLoading) {
     return <p>Einträge werden geladen …</p>;
   }
@@ -86,7 +90,12 @@ export default function Overview() {
   }
 
   if (entries.length === 0) {
-    return <p>Noch keine Einträge. Schreibe deinen ersten.</p>;
+    return (
+      <>
+        {notification}
+        <p>Noch keine Einträge. Schreibe deinen ersten.</p>
+      </>
+    );
   }
 
   const newestFirst = [...entries].sort((a, b) => b.date.localeCompare(a.date));
@@ -96,7 +105,7 @@ export default function Overview() {
   return (
     <>
       <h2>Zeitstrahl</h2>
-      {alert && <Notification message={alert.message} type={alert.type} />}
+      {notification}
       <FadeIn
         selector="li"
         className="relative flex flex-col gap-21 before:absolute before:top-0 before:bottom-0 before:left-13 before:w-px before:bg-border"

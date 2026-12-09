@@ -280,3 +280,16 @@ test("entries of the same day are grouped under one date", async () => {
   expect(firstDay).toHaveTextContent("Evening entry");
   expect(firstDay).not.toHaveTextContent("Older entry");
 });
+
+test("deleting the last entry shows the alert and the empty state", async () => {
+  await openDeleteQuestion();
+  vi.mocked(deleteEntry).mockResolvedValue(undefined);
+  vi.mocked(getEntries).mockResolvedValue([]);
+
+  await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gelöscht.");
+  expect(
+    screen.getByText("Noch keine Einträge. Schreibe deinen ersten."),
+  ).toBeInTheDocument();
+});
