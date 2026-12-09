@@ -34,10 +34,10 @@ export default function Form({ onSaved }: FormProps) {
       setIsSaving(true);
       await createEntry({ date, title, text });
       resetForm();
-      setAlert("Entry saved.");
+      setAlert("Eintrag gespeichert.");
       onSaved?.();
     } catch {
-      setAlert("Could not save your entry. Please try again.");
+      setAlert("Dein Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.");
     } finally {
       setIsSaving(false);
     }
@@ -50,10 +50,10 @@ export default function Form({ onSaved }: FormProps) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>New entry</h2>
+      <h2>Neuer Eintrag</h2>
       {alert && <p role="alert">{alert}</p>}
 
-      <label htmlFor="date">Date</label>
+      <label htmlFor="date">Datum</label>
       <input
         id="date"
         type="date"
@@ -61,7 +61,7 @@ export default function Form({ onSaved }: FormProps) {
         onChange={(e) => setDate(e.target.value)}
       />
 
-      <label htmlFor="title">Title</label>
+      <label htmlFor="title">Titel</label>
       <input
         id="title"
         type="text"
@@ -69,7 +69,7 @@ export default function Form({ onSaved }: FormProps) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      {showEmptyError && title.trim() === "" && <p>Please fill in title.</p>}
+      {showEmptyError && title.trim() === "" && <p>Bitte Titel ausfüllen.</p>}
 
       <label htmlFor="text">Text</label>
       <textarea
@@ -78,13 +78,13 @@ export default function Form({ onSaved }: FormProps) {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      {showEmptyError && text.trim() === "" && <p>Please fill in text.</p>}
+      {showEmptyError && text.trim() === "" && <p>Bitte Text ausfüllen.</p>}
 
       <button disabled={isSaving} type="submit">
-        Save
+        Speichern
       </button>
       <button type="button" onClick={handleCancel}>
-        Cancel
+        Abbrechen
       </button>
     </form>
   );

@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Diary app for trans people (bootcamp capstone): one private place for moods, medical / HRT info, legal steps and milestones. Users sign in with Google or Discord (OAuth) and manage diary entries. Categories (Mood, Medical / HRT, Legal / Authorities, Milestone) are a bonus story.
 
 - Work is planned in GitHub: epic #2 ("MVP – Trans Diary") with one sub-issue per story. The story text is the source of truth: acceptance criteria and alert texts are in the issue (drafts in `docs/stories/`).
-- UI language and alert texts: English, exactly as written in the acceptance criteria.
+- UI language and alert texts: German (changed from English by the developer); keep texts consistent across the UI.
 
 ## Structure
 
@@ -60,7 +60,7 @@ Checks before every PR: everything that exists for the folders you touched (curr
 - Frontend coverage settings go in `frontend/vite.config.ts`; never create a `vitest.config.ts` in `frontend/` (it would override the jsdom setup). The backend has no jsdom setup, so it may use its own Vitest config with the node environment.
 - Frontend routes live in `frontend/src/App.tsx`; `BrowserRouter` is set up in `frontend/src/main.tsx`.
 - API routes are prefixed `/api`. Every route that touches entries requires a signed-in user and only returns or changes the owner's data (otherwise 403).
-- Alert texts, labels and empty states are taken verbatim from the issue's acceptance criteria.
+- Alert texts, labels and empty states are in German and kept consistent.
 
 ## Working style
 

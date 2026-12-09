@@ -42,10 +42,10 @@ test("signed out user only sees the sign-in page", () => {
   render(<App />);
 
   expect(
-    screen.getByRole("button", { name: "Sign in with Google" }),
+    screen.getByRole("button", { name: "Mit Google anmelden" }),
   ).toBeInTheDocument();
   expect(
-    screen.queryByRole("button", { name: "Sign out" }),
+    screen.queryByRole("button", { name: "Abmelden" }),
   ).not.toBeInTheDocument();
 });
 
@@ -54,7 +54,7 @@ test("clicking the sign-in button starts the sign in and returns to the app", as
   render(<App />);
 
   await userEvent.click(
-    screen.getByRole("button", { name: "Sign in with Google" }),
+    screen.getByRole("button", { name: "Mit Google anmelden" }),
   );
 
   expect(authClient.signIn.social).toHaveBeenCalledWith({
@@ -69,10 +69,10 @@ test("shows an alert and stays on the sign-in page when the provider returns an 
   render(<App />);
 
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "Sign in failed. Please try again.",
+    "Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
   );
   expect(
-    screen.getByRole("button", { name: "Sign in with Google" }),
+    screen.getByRole("button", { name: "Mit Google anmelden" }),
   ).toBeInTheDocument();
 });
 
@@ -81,7 +81,7 @@ test("signed in user can sign out", async () => {
   vi.mocked(authClient.signOut).mockResolvedValue({} as never);
   render(<App />);
 
-  await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
 
   expect(authClient.signOut).toHaveBeenCalled();
 });
@@ -98,7 +98,7 @@ test("signed out user does not see the overview and no entries are requested", (
   setSession(null);
   renderApp();
 
-  expect(screen.queryByText("Loading entries…")).not.toBeInTheDocument();
+  expect(screen.queryByText("Einträge werden geladen …")).not.toBeInTheDocument();
   expect(getEntries).not.toHaveBeenCalled();
 });
 
@@ -117,9 +117,9 @@ test("shows the form and the overview on one page", async () => {
   vi.mocked(getEntries).mockResolvedValue([]);
   renderApp();
 
-  expect(screen.getByLabelText("Title")).toBeInTheDocument();
+  expect(screen.getByLabelText("Titel")).toBeInTheDocument();
   expect(
-    await screen.findByText("No entries yet. Write your first one."),
+    await screen.findByText("Noch keine Einträge. Schreibe deinen ersten."),
   ).toBeInTheDocument();
 });
 
@@ -142,15 +142,15 @@ test("a saved entry appears in the overview without reloading the page", async (
     date: "2026-03-01",
   });
   renderApp();
-  await screen.findByText("No entries yet. Write your first one.");
+  await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
 
-  await userEvent.type(screen.getByLabelText("Title"), "Invented title");
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented title");
   await userEvent.type(screen.getByLabelText("Text"), "Invented text");
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
   expect(await screen.findByText("Invented title")).toBeInTheDocument();
   expect(
-    screen.queryByText("No entries yet. Write your first one."),
+    screen.queryByText("Noch keine Einträge. Schreibe deinen ersten."),
   ).not.toBeInTheDocument();
 });
 
@@ -162,7 +162,7 @@ test("signing out reloads the page so no entries stay in memory", async () => {
   vi.stubGlobal("location", { ...window.location, reload });
   renderApp();
 
-  await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
 
   await waitFor(() => expect(reload).toHaveBeenCalled());
 });
@@ -177,7 +177,7 @@ test("when signing out fails the page is not reloaded", async () => {
   vi.stubGlobal("location", { ...window.location, reload });
   renderApp();
 
-  await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
 
   await waitFor(() => expect(authClient.signOut).toHaveBeenCalled());
   expect(reload).not.toHaveBeenCalled();

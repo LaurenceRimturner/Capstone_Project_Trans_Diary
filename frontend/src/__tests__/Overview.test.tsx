@@ -39,7 +39,7 @@ test("lists entries newest first", async () => {
 });
 
 test("a row shows date, title and the first 100 characters of the text", async () => {
-  const longText = "a".repeat(100) + "b".repeat(20);
+  const longText = "a".repeat(100) + "x".repeat(20);
   vi.mocked(getEntries).mockResolvedValue([
     { id: "1", title: "Long entry", text: longText, date: "2026-03-01" },
     { id: "2", title: "Short entry", text: "Short text", date: "2026-02-01" },
@@ -48,10 +48,10 @@ test("a row shows date, title and the first 100 characters of the text", async (
 
   const rows = await screen.findAllByRole("listitem");
 
-  expect(rows[0]).toHaveTextContent("2026-03-01");
+  expect(screen.getByRole("heading", { name: "2026-03-01" })).toBeInTheDocument();
   expect(rows[0]).toHaveTextContent("Long entry");
   expect(rows[0]).toHaveTextContent("a".repeat(100));
-  expect(rows[0]).not.toHaveTextContent("b");
+  expect(rows[0]).not.toHaveTextContent("x");
   expect(rows[1]).toHaveTextContent("Short text");
 });
 
@@ -60,7 +60,7 @@ test("shows the empty state when there are no entries", async () => {
   renderOverview();
 
   expect(
-    await screen.findByText("No entries yet. Write your first one."),
+    await screen.findByText("Noch keine Einträge. Schreibe deinen ersten."),
   ).toBeInTheDocument();
 });
 
@@ -68,10 +68,10 @@ test("shows a loading message while the entries are loading", () => {
   vi.mocked(getEntries).mockReturnValue(new Promise(() => {}));
   renderOverview();
 
-  expect(screen.getByText("Loading entries…")).toBeInTheDocument();
+  expect(screen.getByText("Einträge werden geladen …")).toBeInTheDocument();
 });
 
-test("shows an error and a Retry button that loads the entries again", async () => {
+test("shows an error and a Erneut versuchen button that loads the entries again", async () => {
   vi.mocked(getEntries)
     .mockRejectedValueOnce(new Error("failed"))
     .mockResolvedValue([
@@ -80,13 +80,13 @@ test("shows an error and a Retry button that loads the entries again", async () 
   renderOverview();
 
   expect(
-    await screen.findByText("Could not load your entries."),
+    await screen.findByText("Deine Einträge konnten nicht geladen werden."),
   ).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+  await userEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
 
   expect(await screen.findByText("Invented entry")).toBeInTheDocument();
   expect(
-    screen.queryByText("Could not load your entries."),
+    screen.queryByText("Deine Einträge konnten nicht geladen werden."),
   ).not.toBeInTheDocument();
 });
 
@@ -100,14 +100,14 @@ const inventedEntry = {
 async function openEdit() {
   vi.mocked(getEntries).mockResolvedValue([inventedEntry]);
   renderOverview();
-  await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Bearbeiten" }));
 }
 
-test("Edit opens the form with the current values", async () => {
+test("Bearbeiten opens the form with the current values", async () => {
   await openEdit();
 
-  expect(screen.getByLabelText("Date")).toHaveValue("2026-03-01");
-  expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
+  expect(screen.getByLabelText("Datum")).toHaveValue("2026-03-01");
+  expect(screen.getByLabelText("Titel")).toHaveValue("Invented title");
   expect(screen.getByLabelText("Text")).toHaveValue("Invented text");
 });
 
@@ -121,9 +121,9 @@ test("saving a changed value shows the new value and the alert", async () => {
     { ...inventedEntry, title: "Invented new title" },
   ]);
 
-  await userEvent.clear(screen.getByLabelText("Title"));
-  await userEvent.type(screen.getByLabelText("Title"), "Invented new title");
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await userEvent.clear(screen.getByLabelText("Titel"));
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
   expect(updateEntry).toHaveBeenCalledWith(
     "1",
@@ -131,23 +131,23 @@ test("saving a changed value shows the new value and the alert", async () => {
     "Invented text",
     "2026-03-01",
   );
-  expect(await screen.findByRole("alert")).toHaveTextContent("Entry updated.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
   expect(await screen.findByText("Invented new title")).toBeInTheDocument();
-  expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
 });
 
 test.each([
-  ["title", "Title"],
+  ["title", "Titel"],
   ["text", "Text"],
 ])("saving with an empty %s shows a message and changes nothing", async (_name, label) => {
   await openEdit();
 
   await userEvent.clear(screen.getByLabelText(label));
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
   expect(updateEntry).not.toHaveBeenCalled();
   expect(
-    screen.getByText("Please fill in title and text."),
+    screen.getByText("Bitte Titel und Text ausfüllen."),
   ).toBeInTheDocument();
 });
 
@@ -155,25 +155,25 @@ test("a failed update shows the alert and keeps the changes in the form", async 
   await openEdit();
   vi.mocked(updateEntry).mockRejectedValue(new Error("failed"));
 
-  await userEvent.clear(screen.getByLabelText("Title"));
-  await userEvent.type(screen.getByLabelText("Title"), "Invented new title");
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await userEvent.clear(screen.getByLabelText("Titel"));
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Could not update your entry. Please try again.",
+    "Dein Eintrag konnte nicht aktualisiert werden. Bitte versuche es erneut.",
   );
-  expect(screen.getByLabelText("Title")).toHaveValue("Invented new title");
+  expect(screen.getByLabelText("Titel")).toHaveValue("Invented new title");
 });
 
-test("Cancel closes the form and changes nothing", async () => {
+test("Abbrechen closes the form and changes nothing", async () => {
   await openEdit();
 
-  await userEvent.clear(screen.getByLabelText("Title"));
-  await userEvent.type(screen.getByLabelText("Title"), "Invented new title");
-  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  await userEvent.clear(screen.getByLabelText("Titel"));
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
+  await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
 
   expect(updateEntry).not.toHaveBeenCalled();
-  expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
   expect(screen.getByText("Invented title")).toBeInTheDocument();
 });
 
@@ -181,8 +181,8 @@ test("saving with an empty date does not send a date", async () => {
   await openEdit();
   vi.mocked(updateEntry).mockResolvedValue(inventedEntry);
 
-  await userEvent.clear(screen.getByLabelText("Date"));
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await userEvent.clear(screen.getByLabelText("Datum"));
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
   expect(updateEntry).toHaveBeenCalledWith(
     "1",
@@ -194,14 +194,14 @@ test("saving with an empty date does not send a date", async () => {
 
 async function openDeleteQuestion() {
   await openEdit();
-  await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+  await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
 }
 
-test("Delete asks for confirmation and does not delete yet", async () => {
+test("Löschen asks for confirmation and does not delete yet", async () => {
   await openDeleteQuestion();
 
   expect(
-    screen.getByText("Delete this entry permanently? This cannot be undone."),
+    screen.getByText("Diesen Eintrag endgültig löschen? Das kann nicht rückgängig gemacht werden."),
   ).toBeInTheDocument();
   expect(deleteEntry).not.toHaveBeenCalled();
 });
@@ -213,36 +213,36 @@ test("confirming deletes the entry, shows the alert and removes it from the list
     { id: "2", title: "Other entry", text: "Text", date: "2026-02-01" },
   ]);
 
-  await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+  await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
 
   expect(deleteEntry).toHaveBeenCalledWith("1");
-  expect(await screen.findByRole("alert")).toHaveTextContent("Entry deleted.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gelöscht.");
   expect(screen.queryByText("Invented title")).not.toBeInTheDocument();
   expect(screen.getByText("Other entry")).toBeInTheDocument();
 });
 
-test("Cancel in the question keeps the entry", async () => {
+test("Abbrechen in the question keeps the entry", async () => {
   await openDeleteQuestion();
 
-  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
 
   expect(deleteEntry).not.toHaveBeenCalled();
   expect(
-    screen.queryByText("Delete this entry permanently? This cannot be undone."),
+    screen.queryByText("Diesen Eintrag endgültig löschen? Das kann nicht rückgängig gemacht werden."),
   ).not.toBeInTheDocument();
-  expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
+  expect(screen.getByLabelText("Titel")).toHaveValue("Invented title");
 });
 
 test("a failed deletion shows the alert and keeps the entry", async () => {
   await openDeleteQuestion();
   vi.mocked(deleteEntry).mockRejectedValue(new Error("failed"));
 
-  await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+  await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Could not delete your entry. Please try again.",
+    "Dein Eintrag konnte nicht gelöscht werden. Bitte versuche es erneut.",
   );
-  expect(screen.getByLabelText("Title")).toHaveValue("Invented title");
+  expect(screen.getByLabelText("Titel")).toHaveValue("Invented title");
 });
 
 test("the entry cards fade in one after another", async () => {
@@ -261,22 +261,22 @@ test("the entry cards fade in one after another", async () => {
   );
 });
 
-test("a Today marker separates upcoming entries from past ones", async () => {
+test("entries of the same day are grouped under one date", async () => {
   vi.mocked(getEntries).mockResolvedValue([
-    { id: "1", title: "Past entry", text: "Text", date: "2020-01-01" },
-    { id: "2", title: "Upcoming entry", text: "Text", date: "2999-01-01" },
+    { id: "1", title: "Morning entry", text: "Text", date: "2026-03-01" },
+    { id: "2", title: "Evening entry", text: "Text", date: "2026-03-01" },
+    { id: "3", title: "Older entry", text: "Text", date: "2026-02-01" },
   ]);
   renderOverview();
 
-  const rows = await screen.findAllByRole("listitem");
-  const marker = screen.getByRole("separator", { name: "Today" });
+  await screen.findAllByRole("listitem");
+  const days = screen.getAllByRole("heading", { level: 3 });
 
-  expect(rows[0]).toHaveTextContent("Upcoming entry");
-  expect(rows[1]).toHaveTextContent("Past entry");
-  expect(rows[0].compareDocumentPosition(marker)).toBe(
-    Node.DOCUMENT_POSITION_FOLLOWING,
-  );
-  expect(marker.compareDocumentPosition(rows[1])).toBe(
-    Node.DOCUMENT_POSITION_FOLLOWING,
-  );
+  expect(days).toHaveLength(2);
+  expect(days[0]).toHaveTextContent("2026-03-01");
+  expect(days[1]).toHaveTextContent("2026-02-01");
+  const firstDay = days[0].closest("section")!;
+  expect(firstDay).toHaveTextContent("Morning entry");
+  expect(firstDay).toHaveTextContent("Evening entry");
+  expect(firstDay).not.toHaveTextContent("Older entry");
 });

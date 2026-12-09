@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { FormEvent } from "react";
 import useSWR from "swr";
@@ -20,7 +20,7 @@ export default function Overview() {
   const [showEmptyError, setShowEmptyError] = useState(false);
   const [alert, setAlert] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const hasEntries = !!entries && entries.length > 0;
 
   useLayoutEffect(() => {
@@ -64,9 +64,9 @@ export default function Overview() {
       await updateEntry(editingId, title, text, date || undefined);
       setEditingId(null);
       await mutate();
-      setAlert("Entry updated.");
+      setAlert("Eintrag aktualisiert.");
     } catch {
-      setAlert("Could not update your entry. Please try again.");
+      setAlert("Dein Eintrag konnte nicht aktualisiert werden. Bitte versuche es erneut.");
     }
   }
 
@@ -77,69 +77,66 @@ export default function Overview() {
       await deleteEntry(id);
       setEditingId(null);
       await mutate();
-      setAlert("Entry deleted.");
+      setAlert("Eintrag gelöscht.");
     } catch {
-      setAlert("Could not delete your entry. Please try again.");
+      setAlert("Dein Eintrag konnte nicht gelöscht werden. Bitte versuche es erneut.");
     }
   }
 
   if (isLoading) {
-    return <p>Loading entries…</p>;
+    return <p>Einträge werden geladen …</p>;
   }
 
   if (error || !entries) {
     return (
       <div>
-        <p>Could not load your entries.</p>
-        <button onClick={() => mutate()}>Retry</button>
+        <p>Deine Einträge konnten nicht geladen werden.</p>
+        <button onClick={() => mutate()}>Erneut versuchen</button>
       </div>
     );
   }
 
   if (entries.length === 0) {
-    return <p>No entries yet. Write your first one.</p>;
+    return <p>Noch keine Einträge. Schreibe deinen ersten.</p>;
   }
 
   const newestFirst = [...entries].sort((a, b) => b.date.localeCompare(a.date));
 
-  const today = new Date().toLocaleDateString("en-CA");
-  const firstPastId = newestFirst.find((e) => e.date.slice(0, 10) <= today)?.id;
+  const days: { day: string; items: Entry[] }[] = [];
+  for (const entry of newestFirst) {
+    const day = entry.date.slice(0, 10);
+    const last = days[days.length - 1];
+    if (last?.day === day) {
+      last.items.push(entry);
+    } else {
+      days.push({ day, items: [entry] });
+    }
+  }
 
   return (
     <>
-      <h2 className="mb-21">Timeline</h2>
+      <h2>Zeitstrahl</h2>
       {alert && <p role="alert">{alert}</p>}
-      <ul
+      <div
         ref={listRef}
-        className="relative m-0 list-none p-0 before:absolute before:top-0 before:bottom-0 before:left-13 before:w-px before:bg-border"
+        className="relative flex flex-col gap-21 before:absolute before:top-0 before:bottom-0 before:left-13 before:w-px before:bg-border"
       >
-        {newestFirst.map((entry) => {
-          const isUpcoming = entry.date.slice(0, 10) > today;
-          return (
-          <Fragment key={entry.id}>
-          {entry.id === firstPastId && (
-            <li
-              role="separator"
-              aria-label="Today"
-              className="relative my-21 flex items-center gap-13 pl-34"
-            >
-              <span className="absolute top-1/2 left-3 h-21 w-21 -translate-y-1/2 rounded-full bg-text" />
-              <span className="font-serif text-xl">Today</span>
-              <span className="h-px flex-1 bg-border" />
-            </li>
-          )}
+        {days.map(({ day, items }) => (
+          <section key={day} className="flex flex-col gap-13">
+            <h3 className="relative ml-34 font-serif text-lg font-normal before:absolute before:top-1/2 before:-left-[calc(var(--spacing-21)+var(--spacing-5))] before:h-13 before:w-13 before:-translate-y-1/2 before:rounded-full before:bg-text">
+              {day}
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-13 p-0">
+              {items.map((entry) => (
           <li
-            className={
-              isUpcoming
-                ? "relative mb-13 ml-34 rounded-md border border-dashed border-border p-21 before:absolute before:top-21 before:-left-[calc(var(--spacing-21)+var(--spacing-3))] before:h-8 before:w-8 before:rounded-full before:border before:border-text-muted before:bg-bg"
-                : "relative mb-13 ml-34 rounded-md border border-border bg-surface p-21 before:absolute before:top-21 before:-left-[calc(var(--spacing-21)+var(--spacing-3))] before:h-8 before:w-8 before:rounded-full before:bg-text-muted"
-            }
+            key={entry.id}
+            className="ml-34 flex flex-col items-start gap-8 rounded-md border border-border bg-surface p-21"
           >
             {editingId === entry.id ? (
               <form onSubmit={handleSubmit}>
-                <h2>Edit entry</h2>
+                <h2>Eintrag bearbeiten</h2>
 
-                <label htmlFor="edit-date">Date</label>
+                <label htmlFor="edit-date">Datum</label>
                 <input
                   id="edit-date"
                   type="date"
@@ -147,7 +144,7 @@ export default function Overview() {
                   onChange={(e) => setDate(e.target.value)}
                 />
 
-                <label htmlFor="edit-title">Title</label>
+                <label htmlFor="edit-title">Titel</label>
                 <input
                   id="edit-title"
                   type="text"
@@ -164,47 +161,45 @@ export default function Overview() {
                   onChange={(e) => setText(e.target.value)}
                 />
 
-                {showEmptyError && <p>Please fill in title and text.</p>}
+                {showEmptyError && <p>Bitte Titel und Text ausfüllen.</p>}
 
                 {deleteId === entry.id ? (
                   <>
-                    <p>Delete this entry permanently? This cannot be undone.</p>
+                    <p>Diesen Eintrag endgültig löschen? Das kann nicht rückgängig gemacht werden.</p>
                     <button type="button" onClick={() => handleDelete(entry.id)}>
-                      Delete
+                      Löschen
                     </button>
                     <button type="button" onClick={() => setDeleteId(null)}>
-                      Cancel
+                      Abbrechen
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="submit">Save</button>
+                    <button type="submit">Speichern</button>
                     <button type="button" onClick={() => setEditingId(null)}>
-                      Cancel
+                      Abbrechen
                     </button>
                     <button type="button" onClick={() => setDeleteId(entry.id)}>
-                      Delete
+                      Löschen
                     </button>
                   </>
                 )}
               </form>
             ) : (
               <>
-                <span className="text-sm text-text-muted">
-                  {entry.date.slice(0, 10)}
-                </span>
-                <h3 className="my-5">{entry.title}</h3>
+                <h4>{entry.title}</h4>
                 <p>{entry.text.slice(0, 100)}</p>
                 <button type="button" onClick={() => startEdit(entry)}>
-                  Edit
+                  Bearbeiten
                 </button>
               </>
             )}
           </li>
-          </Fragment>
-          );
-        })}
-      </ul>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </>
   );
 }

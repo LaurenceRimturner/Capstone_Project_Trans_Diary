@@ -41,43 +41,43 @@ export default function App() {
 
   if (isPending) {
     return (
-      <main ref={mainRef} className="mx-auto max-w-[680px] p-21">
-        <p>Loading...</p>
+      <main ref={mainRef} className="mx-auto max-w-page p-21">
+        <p>Lädt …</p>
       </main>
     );
   }
   if (authClientError) {
     return (
-      <main ref={mainRef} className="mx-auto max-w-[680px] p-21">
-        <p>Couldn't connect.</p>
+      <main ref={mainRef} className="mx-auto max-w-page p-21">
+        <p>Verbindung fehlgeschlagen.</p>
       </main>
     );
   }
   if (!session) {
     return (
-      <main ref={mainRef} className="mx-auto max-w-[680px] p-21">
+      <main ref={mainRef} className="mx-auto max-w-page p-21">
         <h1>Trans Diary</h1>
         {signInFailed && (
           <p role="alert">
-            Sign in failed. Please try again.
+            Anmeldung fehlgeschlagen. Bitte versuche es erneut.
           </p>
         )}
         <button onClick={loginGoogle}>
-          Sign in with Google
+          Mit Google anmelden
         </button>
         <button onClick={loginDiscord}>
-          Sign in with Discord
+          Mit Discord anmelden
         </button>
       </main>
     );
   }
 
   return (
-    <main ref={mainRef} className="mx-auto max-w-[680px] p-21">
+    <main ref={mainRef} className="mx-auto max-w-page p-21">
       <h1>Trans Diary</h1>
-      <h3>Hello {session.user.name}</h3>
+      <h3>Hallo {session.user.name}</h3>
       <button onClick={logout}>
-        Sign out
+        Abmelden
       </button>
       <Form onSaved={() => mutate("/api/entries")} />
       <Overview />
