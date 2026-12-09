@@ -1,6 +1,7 @@
 const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2;
 const GROWTH = Math.log(GOLDEN_RATIO) / (Math.PI / 2);
 const TURN_ANGLE = 3 * Math.PI;
+const START_ANGLE = -Math.PI / 2;
 const STEPS = 120;
 
 function spiralPath() {
@@ -9,8 +10,8 @@ function spiralPath() {
   for (let i = 0; i <= STEPS; i++) {
     const angle = (i / STEPS) * TURN_ANGLE;
     const radius = Math.exp(GROWTH * angle) / maxRadius;
-    const x = (radius * Math.cos(angle)).toFixed(3);
-    const y = (radius * Math.sin(angle)).toFixed(3);
+    const x = (radius * Math.cos(angle + START_ANGLE)).toFixed(3);
+    const y = (-radius * Math.sin(angle + START_ANGLE)).toFixed(3);
     points.push(`${i === 0 ? "M" : "L"}${x} ${y}`);
   }
   return points.join(" ");
