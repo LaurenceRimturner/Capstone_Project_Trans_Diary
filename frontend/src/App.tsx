@@ -1,5 +1,3 @@
-import { useLayoutEffect, useRef } from "react";
-import gsap from "gsap";
 import { useSWRConfig } from "swr";
 import { authClient } from "./auth-client";
 import Header from "./components/Header/Header";
@@ -15,15 +13,6 @@ export default function App() {
 
   const { mutate } = useSWRConfig();
 
-  const mainRef = useRef<HTMLElement>(null);
-
-  useLayoutEffect(() => {
-    const context = gsap.context(() => {
-      gsap.from(mainRef.current, { opacity: 0, y: 13, duration: 0.5 });
-    });
-    return () => context.revert();
-  }, []);
-
   const signInFailed = window.location.search.includes("error");
 
   function loginGoogle() {
@@ -33,16 +22,13 @@ export default function App() {
     authClient.signIn.social({ provider: "discord", callbackURL: "/" });
   }
 
-  async function logout() {
-    const { error } = await authClient.signOut();
-    if (!error) {
-      window.location.reload();
-    }
+  function logout() {
+    authClient.signOut();
   }
 
   if (isPending) {
     return (
-      <main ref={mainRef} className="mx-auto max-w-page p-21">
+      <main className="mx-auto max-w-page p-21">
         <Header />
         <p>Lädt …</p>
       </main>
@@ -50,7 +36,7 @@ export default function App() {
   }
   if (authClientError) {
     return (
-      <main ref={mainRef} className="mx-auto max-w-page p-21">
+      <main className="mx-auto max-w-page p-21">
         <Header />
         <p>Verbindung fehlgeschlagen.</p>
       </main>
@@ -58,7 +44,7 @@ export default function App() {
   }
   if (!session) {
     return (
-      <main ref={mainRef} className="mx-auto max-w-page p-21">
+      <main className="mx-auto max-w-page p-21">
         <Header />
         {signInFailed && (
           <p role="alert">
@@ -76,7 +62,7 @@ export default function App() {
   }
 
   return (
-    <main ref={mainRef} className="mx-auto max-w-page p-21">
+    <main className="mx-auto max-w-page p-21">
       <Header onLogout={logout} />
       <Form onSaved={() => mutate("/api/entries")} />
       <Overview />

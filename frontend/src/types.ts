@@ -14,3 +14,7 @@ export type Entry = {
 export type FormProps = {
   onSaved?: () => void;
 };
+
+export type HeaderProps = {
+  onLogout?: () => void;
+};

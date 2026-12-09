@@ -1,6 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import gsap from "gsap";
 import { SWRConfig } from "swr";
 import App from "../App";
 import { authClient } from "../auth-client";
@@ -152,46 +151,6 @@ test("a saved entry appears in the overview without reloading the page", async (
   expect(
     screen.queryByText("Noch keine Einträge. Schreibe deinen ersten."),
   ).not.toBeInTheDocument();
-});
-
-test("signing out reloads the page so no entries stay in memory", async () => {
-  setSession({ user: { id: "user-a", name: "Test User" } });
-  vi.mocked(getEntries).mockResolvedValue([]);
-  vi.mocked(authClient.signOut).mockResolvedValue({} as never);
-  const reload = vi.fn();
-  vi.stubGlobal("location", { ...window.location, reload });
-  renderApp();
-
-  await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
-
-  await waitFor(() => expect(reload).toHaveBeenCalled());
-});
-
-test("when signing out fails the page is not reloaded", async () => {
-  setSession({ user: { id: "user-a", name: "Test User" } });
-  vi.mocked(getEntries).mockResolvedValue([]);
-  vi.mocked(authClient.signOut).mockResolvedValue({
-    error: { message: "failed" },
-  } as never);
-  const reload = vi.fn();
-  vi.stubGlobal("location", { ...window.location, reload });
-  renderApp();
-
-  await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
-
-  await waitFor(() => expect(authClient.signOut).toHaveBeenCalled());
-  expect(reload).not.toHaveBeenCalled();
-});
-
-test("the page fades in", () => {
-  const from = vi.spyOn(gsap, "from");
-  setSession(null);
-  render(<App />);
-
-  expect(from).toHaveBeenCalledWith(
-    screen.getByRole("main"),
-    expect.objectContaining({ opacity: 0 }),
-  );
 });
 
 test("the header shows the app name but not the user's name", async () => {

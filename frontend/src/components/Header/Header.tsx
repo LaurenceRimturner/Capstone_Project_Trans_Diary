@@ -1,6 +1,4 @@
-type HeaderProps = {
-  onLogout?: () => void;
-};
+import type { HeaderProps } from "../../types";
 
 export default function Header({ onLogout }: HeaderProps) {
   return (
