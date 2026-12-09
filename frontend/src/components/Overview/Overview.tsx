@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { FormEvent } from "react";
 import useSWR from "swr";
@@ -102,14 +102,38 @@ export default function Overview() {
 
   const newestFirst = [...entries].sort((a, b) => b.date.localeCompare(a.date));
 
+  const today = new Date().toLocaleDateString("en-CA");
+  const firstPastId = newestFirst.find((e) => e.date.slice(0, 10) <= today)?.id;
+
   return (
     <>
+      <h2 className="mb-21">Timeline</h2>
       {alert && <p role="alert">{alert}</p>}
-      <ul ref={listRef} className="list-none p-0">
-        {newestFirst.map((entry) => (
+      <ul
+        ref={listRef}
+        className="relative m-0 list-none p-0 before:absolute before:top-0 before:bottom-0 before:left-13 before:w-px before:bg-border"
+      >
+        {newestFirst.map((entry) => {
+          const isUpcoming = entry.date.slice(0, 10) > today;
+          return (
+          <Fragment key={entry.id}>
+          {entry.id === firstPastId && (
+            <li
+              role="separator"
+              aria-label="Today"
+              className="relative my-21 flex items-center gap-13 pl-34"
+            >
+              <span className="absolute top-1/2 left-3 h-21 w-21 -translate-y-1/2 rounded-full bg-text" />
+              <span className="font-serif text-xl">Today</span>
+              <span className="h-px flex-1 bg-border" />
+            </li>
+          )}
           <li
-            key={entry.id}
-            className="mb-13 rounded-md border border-border bg-surface p-21"
+            className={
+              isUpcoming
+                ? "relative mb-13 ml-34 rounded-md border border-dashed border-border p-21 before:absolute before:top-21 before:-left-[calc(var(--spacing-21)+var(--spacing-3))] before:h-8 before:w-8 before:rounded-full before:border before:border-text-muted before:bg-bg"
+                : "relative mb-13 ml-34 rounded-md border border-border bg-surface p-21 before:absolute before:top-21 before:-left-[calc(var(--spacing-21)+var(--spacing-3))] before:h-8 before:w-8 before:rounded-full before:bg-text-muted"
+            }
           >
             {editingId === entry.id ? (
               <form onSubmit={handleSubmit}>
@@ -166,8 +190,10 @@ export default function Overview() {
               </form>
             ) : (
               <>
-                <span>{entry.date.slice(0, 10)}</span>
-                <h3>{entry.title}</h3>
+                <span className="text-sm text-text-muted">
+                  {entry.date.slice(0, 10)}
+                </span>
+                <h3 className="my-5">{entry.title}</h3>
                 <p>{entry.text.slice(0, 100)}</p>
                 <button type="button" onClick={() => startEdit(entry)}>
                   Edit
@@ -175,7 +201,9 @@ export default function Overview() {
               </>
             )}
           </li>
-        ))}
+          </Fragment>
+          );
+        })}
       </ul>
     </>
   );

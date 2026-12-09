@@ -260,3 +260,23 @@ test("the entry cards fade in one after another", async () => {
     expect.objectContaining({ opacity: 0, stagger: expect.any(Number) }),
   );
 });
+
+test("a Today marker separates upcoming entries from past ones", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { id: "1", title: "Past entry", text: "Text", date: "2020-01-01" },
+    { id: "2", title: "Upcoming entry", text: "Text", date: "2999-01-01" },
+  ]);
+  renderOverview();
+
+  const rows = await screen.findAllByRole("listitem");
+  const marker = screen.getByRole("separator", { name: "Today" });
+
+  expect(rows[0]).toHaveTextContent("Upcoming entry");
+  expect(rows[1]).toHaveTextContent("Past entry");
+  expect(rows[0].compareDocumentPosition(marker)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+  expect(marker.compareDocumentPosition(rows[1])).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+});
