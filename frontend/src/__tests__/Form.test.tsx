@@ -1,7 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Form from "../components/Form/Form";
-import { ALERT_DURATION } from "../constants";
 import { createEntry } from "../api";
 import type { Entry } from "../types";
 
@@ -206,7 +205,7 @@ test("the alert disappears after a while", async () => {
   expect(screen.getByRole("alert")).toBeInTheDocument();
 
   act(() => {
-    vi.advanceTimersByTime(ALERT_DURATION);
+    vi.advanceTimersByTime(3000);
   });
 
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();

@@ -3,7 +3,6 @@ import type { FormEvent } from "react";
 import useSWR from "swr";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
 import type { AlertMessage, Entry } from "../../types";
-import { ALERT_DURATION } from "../../constants";
 import Notification from "../Notification/Notification";
 import FadeIn from "../FadeIn/FadeIn";
 
@@ -26,7 +25,7 @@ export default function Overview() {
     if (!alert) {
       return;
     }
-    const timer = setTimeout(() => setAlert(null), ALERT_DURATION);
+    const timer = setTimeout(() => setAlert(null), 3000);
     return () => clearTimeout(timer);
   }, [alert]);
   function startEdit(entry: Entry) {
