@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Photo diary
+Photo diary
 
 ## Value proposition
 

@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Medication reminders in the app
+Medication reminders in the app
 
 ## Value proposition
 

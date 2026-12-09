@@ -1,4 +1,4 @@
-# Trans Diary
+# spira
 
 Tagebuch-App für trans Personen (Abschlussprojekt): ein privater Ort für Stimmungen, medizinische / HRT-Informationen, rechtliche Schritte und persönliche Meilensteine.
 
@@ -24,7 +24,7 @@ Die Daten sind sehr sensibel. Deshalb gilt:
 - `docs/stories/` – User Stories mit Akzeptanzkriterien
 - `.github/workflows/` – CI und Sonar
 
-Die Arbeit ist in GitHub geplant: Epic „MVP – Trans Diary“ mit einer Story pro Sub-Issue.
+Die Arbeit ist in GitHub geplant: Epic „MVP – spira“ mit einer Story pro Sub-Issue.
 
 ## Start
 

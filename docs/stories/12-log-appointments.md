@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Log appointments
+Log appointments
 
 ## Value proposition
 

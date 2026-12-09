@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Log lab values
+Log lab values
 
 ## Value proposition
 

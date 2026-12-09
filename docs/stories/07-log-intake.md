@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Log medication and hormone intake
+Log medication and hormone intake
 
 ## Value proposition
 

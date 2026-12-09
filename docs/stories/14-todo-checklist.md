@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: To-do checklist
+To-do checklist
 
 ## Value proposition
 

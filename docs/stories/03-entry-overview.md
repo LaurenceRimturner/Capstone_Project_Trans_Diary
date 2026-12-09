@@ -13,8 +13,8 @@ So that I can quickly find events and keep track of my progress
 - Overview is the start page after sign in.
 - Entries are sorted by date, newest first.
 - Each row shows: date, title and the first 100 characters of the text (the category label is added by the category story).
-- Out of scope: grouping entries by day (separate story "BONUS: Group entries by day").
-- Out of scope: opening a single entry (separate story "BONUS: See a single entry in full").
+- Out of scope: grouping entries by day (separate story "Group entries by day").
+- Out of scope: opening a single entry (separate story "See a single entry in full").
 - The entry form (story 02) is on the same page, above the list. After saving, the list is reloaded.
 
 ## Acceptance criteria

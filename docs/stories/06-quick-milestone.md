@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Quickly add a milestone
+Quickly add a milestone
 
 ## Value proposition
 
