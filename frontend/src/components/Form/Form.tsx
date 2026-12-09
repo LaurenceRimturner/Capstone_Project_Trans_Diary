@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createEntry } from "../../api";
-import { ALERT_DURATION } from "../../constants";
 import Notification from "../Notification/Notification";
 import type { AlertMessage, FormProps } from "../../types";
 
@@ -15,10 +14,8 @@ export default function Form({ onSaved }: FormProps) {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    if (!alert) {
-      return;
-    }
-    const timer = setTimeout(() => setAlert(null), ALERT_DURATION);
+    if (!alert) return;
+    const timer = setTimeout(() => setAlert(null), 3000);
     return () => clearTimeout(timer);
   }, [alert]);
 
@@ -33,7 +30,7 @@ export default function Form({ onSaved }: FormProps) {
     setAlert(null);
 
     if (title.trim() === "" || text.trim() === "") {
-      setAlert({ message: "Titel oder Text fehlt.", type: "error" });
+      setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
 

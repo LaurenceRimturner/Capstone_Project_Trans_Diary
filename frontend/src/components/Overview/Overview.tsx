@@ -3,7 +3,6 @@ import type { FormEvent } from "react";
 import useSWR from "swr";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
 import type { AlertMessage, Entry } from "../../types";
-import { ALERT_DURATION } from "../../constants";
 import Notification from "../Notification/Notification";
 import FadeIn from "../FadeIn/FadeIn";
 
@@ -23,10 +22,8 @@ export default function Overview() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!alert) {
-      return;
-    }
-    const timer = setTimeout(() => setAlert(null), ALERT_DURATION);
+    if (!alert) return;
+    const timer = setTimeout(() => setAlert(null), 3000);
     return () => clearTimeout(timer);
   }, [alert]);
   function startEdit(entry: Entry) {
@@ -45,7 +42,7 @@ export default function Overview() {
     setAlert(null);
 
     if (title.trim() === "" || text.trim() === "") {
-      setAlert({ message: "Titel oder Text fehlt.", type: "error" });
+      setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
 

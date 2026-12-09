@@ -1,7 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Form from "../components/Form/Form";
-import { ALERT_DURATION } from "../constants";
 import { createEntry } from "../api";
 import type { Entry } from "../types";
 
@@ -45,10 +44,10 @@ test("saving a filled in form stores the entry and shows the alert", async () =>
 });
 
 test.each([
-  ["empty title", "", "Invented text", "Titel oder Text fehlt."],
-  ["whitespace title", "   ", "Invented text", "Titel oder Text fehlt."],
-  ["empty text", "Invented title", "", "Titel oder Text fehlt."],
-  ["whitespace text", "Invented title", "   ", "Titel oder Text fehlt."],
+  ["empty title", "", "Invented text", "Bitte Titel und Text eintragen."],
+  ["whitespace title", "   ", "Invented text", "Bitte Titel und Text eintragen."],
+  ["empty text", "Invented title", "", "Bitte Titel und Text eintragen."],
+  ["whitespace text", "Invented title", "   ", "Bitte Titel und Text eintragen."],
 ])("%s: nothing is stored and a message is shown", async (_name, title, text, message) => {
   render(<Form />);
 
@@ -168,7 +167,7 @@ test("saving without title or text shows an error alert", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
   const alert = screen.getByRole("alert");
-  expect(alert).toHaveTextContent("Titel oder Text fehlt.");
+  expect(alert).toHaveTextContent("Bitte Titel und Text eintragen.");
   expect(alert).toHaveAttribute("data-type", "error");
   expect(createEntry).not.toHaveBeenCalled();
 });
@@ -206,7 +205,7 @@ test("the alert disappears after a while", async () => {
   expect(screen.getByRole("alert")).toBeInTheDocument();
 
   act(() => {
-    vi.advanceTimersByTime(ALERT_DURATION);
+    vi.advanceTimersByTime(3000);
   });
 
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
