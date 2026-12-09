@@ -123,14 +123,14 @@ export default function Overview() {
       >
         {days.map(({ day, items }) => (
           <section key={day} className="flex flex-col gap-13">
-            <h3 className="relative ml-34 font-serif text-lg font-normal before:absolute before:top-1/2 before:-left-[calc(var(--spacing-21)+var(--spacing-5))] before:h-13 before:w-13 before:-translate-y-1/2 before:rounded-full before:bg-text">
+            <h3 className="relative ml-34 font-serif text-lg font-normal before:absolute before:top-1/2 before:left-[calc(var(--spacing-13)-var(--spacing-34)+0.5px)] before:h-21 before:w-21 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text">
               {day}
             </h3>
             <ul className="m-0 flex list-none flex-col gap-13 p-0">
               {items.map((entry) => (
           <li
             key={entry.id}
-            className="ml-34 flex flex-col items-start gap-8 rounded-md border border-border bg-surface p-21"
+            className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
           >
             {editingId === entry.id ? (
               <form onSubmit={handleSubmit}>
