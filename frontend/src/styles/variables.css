@@ -9,6 +9,7 @@
   --color-text-muted: #b4afbf;
   --color-text-subtle: #9a95a6;
   --color-accent: #9c8fff;
+  --color-dim: rgba(14, 13, 18, 0.6);
 
   --spacing: 1px;
   --spacing-3: 3px;
@@ -36,6 +37,8 @@
 
   --font-sans: "Inter Variable", sans-serif;
   --font-serif: "Crimson Pro", serif;
+
+  --blur-focus: 21px;
 
   --duration-fast: 144ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

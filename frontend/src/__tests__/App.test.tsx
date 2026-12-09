@@ -203,7 +203,7 @@ test("the header shows the app name but not the user's name", async () => {
     </SWRConfig>,
   );
 
-  expect(screen.getByRole("heading", { name: "Spira" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "spira" })).toBeInTheDocument();
   expect(screen.queryByText(/Test Person/)).not.toBeInTheDocument();
   await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
 });
