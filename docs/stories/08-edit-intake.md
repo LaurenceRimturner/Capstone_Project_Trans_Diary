@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Edit a logged intake
+Edit a logged intake
 
 ## Value proposition
 

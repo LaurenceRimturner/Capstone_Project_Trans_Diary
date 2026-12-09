@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Diary app for trans people (bootcamp capstone): one private place for moods, medical / HRT info, legal steps and milestones. Users sign in with Google or Discord (OAuth) and manage diary entries. Categories (Mood, Medical / HRT, Legal / Authorities, Milestone) are a bonus story.
+Diary app for trans people (bootcamp capstone): one private place for moods, medical / HRT info, legal steps and milestones. Users sign in with Google or Discord (OAuth) and manage diary entries. Categories (Mood, Medical / HRT, Legal / Authorities, Milestone) are an extra story.
 
-- Work is planned in GitHub: epic #2 ("MVP – Trans Diary") with one sub-issue per story. The story text is the source of truth: acceptance criteria and alert texts are in the issue (drafts in `docs/stories/`).
+- Work is planned in GitHub: epic #2 ("MVP – spira") with one sub-issue per story. The story text is the source of truth: acceptance criteria and alert texts are in the issue (drafts in `docs/stories/`).
 - UI language and alert texts: German (changed from English by the developer); keep texts consistent across the UI.
 
 ## Structure

@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Group entries by day
+Group entries by day
 
 ## Value proposition
 

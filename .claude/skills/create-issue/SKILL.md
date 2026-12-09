@@ -11,7 +11,7 @@ Arguments: `$ARGUMENTS` is the user's idea, optionally followed by `--epic <n>` 
 
 ## Template
 
-The issue body always has exactly these sections in this order. The issue title is the **Title** (short, specific, no prefix) – except for label `bonus`, where the title starts with `BONUS: ` (in the issue title and in the **Title** section).
+The issue body always has exactly these sections in this order. The issue title is the **Title** (short, specific, no prefix).
 
 ```markdown
 ## Title
@@ -50,7 +50,7 @@ So that <benefit>
 3. Check the draft: one story only, small enough for one branch and one PR; if it is too big, propose a split.
 4. **Show the draft** to the user and wait for feedback. Revise as asked.
 5. Only after the user explicitly agrees:
-   1. Write the body to a temporary file in the scratchpad directory and run `gh issue create --title "<title>" --label <label> --body-file <file>`. The label is `MVP` (part of the MVP scope in the epic), or `bonus` (idea outside the MVP, e.g. an addition on top of the MVP entries). Propose one with the draft in step 4 and use the one the user confirms. Never add `enhancement`. MVP issues belong to epic #2, `bonus` issues (title starts with `BONUS: `) belong to the bonus epic #19; if `--epic` is missing or points to the wrong epic, say so with the draft.
+   1. Write the body to a temporary file in the scratchpad directory and run `gh issue create --title "<title>" --label <label> --body-file <file>`. The label is `MVP` (part of the MVP scope in the epic), or `bonus` (idea outside the MVP, e.g. an addition on top of the MVP entries). Propose one with the draft in step 4 and use the one the user confirms. Never add `enhancement`. MVP issues belong to epic #2, `bonus` issues belong to the epic #19; if `--epic` is missing or points to the wrong epic, say so with the draft.
    2. If `--epic <n>` was given: get the new issue's id with `gh api repos/{owner}/{repo}/issues/<new>  --jq .id` and link it with `gh api -X POST repos/{owner}/{repo}/issues/<n>/sub_issues -F sub_issue_id=<id>`. Then replace the matching checklist line in the epic's body with `- [ ] #<new> <title>` (or add it under **Tasks** if no line exists) using `gh issue edit <n> --body-file <file>`.
 6. Report the issue URL and, if linked, the epic.
 

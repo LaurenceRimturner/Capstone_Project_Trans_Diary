@@ -1,6 +1,6 @@
 ## Title
 
-BONUS: Delete a logged intake
+Delete a logged intake
 
 ## Value proposition
 
