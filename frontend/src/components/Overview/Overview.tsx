@@ -22,9 +22,7 @@ export default function Overview() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!alert) {
-      return;
-    }
+    if (!alert) return;
     const timer = setTimeout(() => setAlert(null), 3000);
     return () => clearTimeout(timer);
   }, [alert]);

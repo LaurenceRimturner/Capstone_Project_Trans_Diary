@@ -14,9 +14,7 @@ export default function Form({ onSaved }: FormProps) {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    if (!alert) {
-      return;
-    }
+    if (!alert) return;
     const timer = setTimeout(() => setAlert(null), 3000);
     return () => clearTimeout(timer);
   }, [alert]);
