@@ -1,6 +1,7 @@
 import { useSWRConfig } from "swr";
-import "./App.css";
 import { authClient } from "./auth-client";
+import Notification from "./components/Notification/Notification";
+import Header from "./components/Header/Header";
 import Form from "./components/Form/Form";
 import Overview from "./components/Overview/Overview";
 
@@ -22,53 +23,50 @@ export default function App() {
     authClient.signIn.social({ provider: "discord", callbackURL: "/" });
   }
 
-  async function logout() {
-    const { error } = await authClient.signOut();
-    if (!error) {
-      window.location.reload();
-    }
+  function logout() {
+    authClient.signOut();
   }
 
   if (isPending) {
     return (
-      <main>
-        <p>Loading...</p>
+      <main className="mx-auto max-w-page p-21">
+        <Header />
+        <p>Lädt …</p>
       </main>
     );
   }
   if (authClientError) {
     return (
-      <main>
-        <p>Couldn't connect.</p>
+      <main className="mx-auto max-w-page p-21">
+        <Header />
+        <p>Verbindung fehlgeschlagen.</p>
       </main>
     );
   }
   if (!session) {
     return (
-      <main>
-        <h1>Trans Diary</h1>
+      <main className="mx-auto max-w-page p-21">
+        <Header />
         {signInFailed && (
-          <p role="alert">
-            Sign in failed. Please try again.
-          </p>
+          <Notification
+            message="Anmeldung fehlgeschlagen. Bitte versuche es erneut."
+            type="error"
+          />
         )}
         <button onClick={loginGoogle}>
-          Sign in with Google
+          Mit Google anmelden
         </button>
         <button onClick={loginDiscord}>
-          Sign in with Discord
+          Mit Discord anmelden
         </button>
       </main>
     );
   }
 
   return (
-    <main>
-      <h1>Trans Diary</h1>
-      <h3>Hello {session.user.name}</h3>
-      <button onClick={logout}>
-        Sign out
-      </button>
+    <main className="mx-auto max-w-page p-21">
+      <Header onLogout={logout} />
+      <div id="notifications" />
       <Form onSaved={() => mutate("/api/entries")} />
       <Overview />
     </main>

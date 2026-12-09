@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createEntry } from "../../api";
-import type { FormProps } from "../../types";
+import { ALERT_DURATION } from "../../constants";
+import Notification from "../Notification/Notification";
+import type { AlertMessage, FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
@@ -9,35 +11,40 @@ export default function Form({ onSaved }: FormProps) {
   const [date, setDate] = useState(today());
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
-  const [showEmptyError, setShowEmptyError] = useState(false);
-  const [alert, setAlert] = useState("");
+  const [alert, setAlert] = useState<AlertMessage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!alert) {
+      return;
+    }
+    const timer = setTimeout(() => setAlert(null), ALERT_DURATION);
+    return () => clearTimeout(timer);
+  }, [alert]);
 
   function resetForm() {
     setDate(today());
     setTitle("");
     setText("");
-    setShowEmptyError(false);
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setAlert("");
+    setAlert(null);
 
     if (title.trim() === "" || text.trim() === "") {
-      setShowEmptyError(true);
+      setAlert({ message: "Titel oder Text fehlt.", type: "error" });
       return;
     }
-    setShowEmptyError(false);
 
     try {
       setIsSaving(true);
       await createEntry({ date, title, text });
       resetForm();
-      setAlert("Entry saved.");
+      setAlert({ message: "Eintrag gespeichert.", type: "success" });
       onSaved?.();
     } catch {
-      setAlert("Could not save your entry. Please try again.");
+      setAlert({ message: "Dein Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.", type: "error" });
     } finally {
       setIsSaving(false);
     }
@@ -45,15 +52,15 @@ export default function Form({ onSaved }: FormProps) {
 
   function handleCancel() {
     resetForm();
-    setAlert("");
+    setAlert(null);
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>New entry</h2>
-      {alert && <p role="alert">{alert}</p>}
+      <h2>Neuer Eintrag</h2>
+      {alert && <Notification message={alert.message} type={alert.type} />}
 
-      <label htmlFor="date">Date</label>
+      <label htmlFor="date">Datum</label>
       <input
         id="date"
         type="date"
@@ -61,7 +68,7 @@ export default function Form({ onSaved }: FormProps) {
         onChange={(e) => setDate(e.target.value)}
       />
 
-      <label htmlFor="title">Title</label>
+      <label htmlFor="title">Titel</label>
       <input
         id="title"
         type="text"
@@ -69,7 +76,6 @@ export default function Form({ onSaved }: FormProps) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      {showEmptyError && title.trim() === "" && <p>Please fill in title.</p>}
 
       <label htmlFor="text">Text</label>
       <textarea
@@ -78,13 +84,12 @@ export default function Form({ onSaved }: FormProps) {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      {showEmptyError && text.trim() === "" && <p>Please fill in text.</p>}
 
       <button disabled={isSaving} type="submit">
-        Save
+        Speichern
       </button>
       <button type="button" onClick={handleCancel}>
-        Cancel
+        Abbrechen
       </button>
     </form>
   );
