@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import useSWR from "swr";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
+import { formatDay } from "../../formatDay";
 import type { AlertMessage, Entry } from "../../types";
 import Notification from "../Notification/Notification";
 import FadeIn from "../FadeIn/FadeIn";
@@ -110,7 +111,7 @@ export default function Overview() {
         {days.map((day) => (
           <section key={day} className="flex flex-col gap-13">
             <h3 className="relative ml-34 font-serif text-lg font-normal before:absolute before:top-1/2 before:left-[calc(var(--spacing-13)-var(--spacing-34)+0.5px)] before:h-21 before:w-21 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text">
-              {day}
+              {formatDay(day)}
             </h3>
             <ul className="m-0 flex list-none flex-col gap-13 p-0">
               {newestFirst
