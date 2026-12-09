@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import gsap from "gsap";
 import { SWRConfig } from "swr";
@@ -48,7 +48,7 @@ test("a row shows date, title and the first 100 characters of the text", async (
 
   const rows = await screen.findAllByRole("listitem");
 
-  expect(screen.getByRole("heading", { name: "2026-03-01" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "01 Mär 26" })).toBeInTheDocument();
   expect(rows[0]).toHaveTextContent("Long entry");
   expect(rows[0]).toHaveTextContent("a".repeat(100));
   expect(rows[0]).not.toHaveTextContent("x");
@@ -273,12 +273,26 @@ test("entries of the same day are grouped under one date", async () => {
   const days = screen.getAllByRole("heading", { level: 3 });
 
   expect(days).toHaveLength(2);
-  expect(days[0]).toHaveTextContent("2026-03-01");
-  expect(days[1]).toHaveTextContent("2026-02-01");
+  expect(days[0]).toHaveTextContent("01 Mär 26");
+  expect(days[1]).toHaveTextContent("01 Feb 26");
   const firstDay = days[0].closest("section")!;
+  expect(within(firstDay).getAllByRole("list")).toHaveLength(1);
   expect(firstDay).toHaveTextContent("Morning entry");
   expect(firstDay).toHaveTextContent("Evening entry");
   expect(firstDay).not.toHaveTextContent("Older entry");
+});
+
+test.each([
+  ["2026-03-01", "01 Mär 26"],
+  ["2026-09-05", "05 Sep 26"],
+  ["2025-12-31", "31 Dez 25"],
+])("the date %s is shown as %s", async (date, heading) => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { id: "1", title: "Invented entry", text: "Text", date },
+  ]);
+  renderOverview();
+
+  expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
 });
 
 test("deleting the last entry shows the alert and the empty state", async () => {
