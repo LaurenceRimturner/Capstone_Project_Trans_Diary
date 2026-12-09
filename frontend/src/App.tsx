@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { useSWRConfig } from "swr";
 import { authClient } from "./auth-client";
+import Header from "./components/Header/Header";
 import Form from "./components/Form/Form";
 import Overview from "./components/Overview/Overview";
 
@@ -42,6 +43,7 @@ export default function App() {
   if (isPending) {
     return (
       <main ref={mainRef} className="mx-auto max-w-page p-21">
+        <Header />
         <p>Lädt …</p>
       </main>
     );
@@ -49,6 +51,7 @@ export default function App() {
   if (authClientError) {
     return (
       <main ref={mainRef} className="mx-auto max-w-page p-21">
+        <Header />
         <p>Verbindung fehlgeschlagen.</p>
       </main>
     );
@@ -56,7 +59,7 @@ export default function App() {
   if (!session) {
     return (
       <main ref={mainRef} className="mx-auto max-w-page p-21">
-        <h1>Trans Diary</h1>
+        <Header />
         {signInFailed && (
           <p role="alert">
             Anmeldung fehlgeschlagen. Bitte versuche es erneut.
@@ -74,11 +77,7 @@ export default function App() {
 
   return (
     <main ref={mainRef} className="mx-auto max-w-page p-21">
-      <h1>Trans Diary</h1>
-      <h3>Hallo {session.user.name}</h3>
-      <button onClick={logout}>
-        Abmelden
-      </button>
+      <Header onLogout={logout} />
       <Form onSaved={() => mutate("/api/entries")} />
       <Overview />
     </main>

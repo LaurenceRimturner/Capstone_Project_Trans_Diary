@@ -193,3 +193,17 @@ test("the page fades in", () => {
     expect.objectContaining({ opacity: 0 }),
   );
 });
+
+test("the header shows the app name but not the user's name", async () => {
+  setSession({ user: { id: "1", name: "Test Person" } });
+  vi.mocked(getEntries).mockResolvedValue([]);
+  render(
+    <SWRConfig value={{ provider: () => new Map() }}>
+      <App />
+    </SWRConfig>,
+  );
+
+  expect(screen.getByRole("heading", { name: "Spira" })).toBeInTheDocument();
+  expect(screen.queryByText(/Test Person/)).not.toBeInTheDocument();
+  await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
+});
