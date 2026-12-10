@@ -5,6 +5,9 @@ CLAUDE.local.md
 # Design drafts (local reference only)
 design/
 
+# Story drafts
+docs/
+
 # Environment / secrets
 .env*
 !.env.example

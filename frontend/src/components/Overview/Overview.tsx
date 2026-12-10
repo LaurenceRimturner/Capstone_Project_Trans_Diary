@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
 import useSWR from "swr";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
 import { formatDay } from "../../formatDay";
 import type { AlertMessage, Entry } from "../../types";
+import EditForm from "../EditForm/EditForm";
+import AddEntryButton from "../AddEntryButton/AddEntryButton";
 import Notification from "../Notification/Notification";
 import FadeIn from "../FadeIn/FadeIn";
 
@@ -16,11 +17,7 @@ export default function Overview() {
   } = useSWR("/api/entries", getEntries);
 
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [date, setDate] = useState("");
-  const [title, setTitle] = useState("");
-  const [text, setText] = useState("");
   const [alert, setAlert] = useState<AlertMessage | null>(null);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!alert) return;
@@ -29,14 +26,10 @@ export default function Overview() {
   }, [alert]);
   function startEdit(entry: Entry) {
     setEditingId(entry.id);
-    setDate(entry.date.slice(0, 10));
-    setTitle(entry.title);
-    setText(entry.text);
     setAlert(null);
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function handleSave(date: string, title: string, text: string) {
     if (editingId === null) {
       return;
     }
@@ -53,12 +46,19 @@ export default function Overview() {
       await mutate();
       setAlert({ message: "Eintrag aktualisiert.", type: "success" });
     } catch {
-      setAlert({ message: "Dein Eintrag konnte nicht aktualisiert werden. Bitte versuche es erneut.", type: "error" });
+      setAlert({
+        message:
+          "Dein Eintrag konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+        type: "error",
+      });
     }
   }
 
+  async function handleAdded() {
+    await mutate();
+    setAlert({ message: "Eintrag gespeichert.", type: "success" });
+  }
   async function handleDelete(id: string) {
-    setDeleteId(null);
     setAlert(null);
     try {
       await deleteEntry(id);
@@ -66,7 +66,11 @@ export default function Overview() {
       await mutate();
       setAlert({ message: "Eintrag gelöscht.", type: "success" });
     } catch {
-      setAlert({ message: "Dein Eintrag konnte nicht gelöscht werden. Bitte versuche es erneut.", type: "error" });
+      setAlert({
+        message:
+          "Dein Eintrag konnte nicht gelöscht werden. Bitte versuche es erneut.",
+        type: "error",
+      });
     }
   }
 
@@ -91,7 +95,8 @@ export default function Overview() {
     return (
       <>
         {notification}
-        <p>Noch keine Einträge. Schreibe deinen ersten.</p>
+        <h3>Noch keine Einträge. Schreibe deinen ersten.</h3>
+        <AddEntryButton onSaved={handleAdded} />
       </>
     );
   }
@@ -117,73 +122,32 @@ export default function Overview() {
               {newestFirst
                 .filter((e) => e.date.slice(0, 10) === day)
                 .map((entry) => (
-          <li
-            key={entry.id}
-            className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
-          >
-            {editingId === entry.id ? (
-              <form onSubmit={handleSubmit}>
-                <h2>Eintrag bearbeiten</h2>
-
-                <label htmlFor="edit-date">Datum</label>
-                <input
-                  id="edit-date"
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                />
-
-                <label htmlFor="edit-title">Titel</label>
-                <input
-                  id="edit-title"
-                  type="text"
-                  maxLength={100}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-
-                <label htmlFor="edit-text">Text</label>
-                <textarea
-                  id="edit-text"
-                  maxLength={5000}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                />
-
-                {deleteId === entry.id ? (
-                  <>
-                    <p>Diesen Eintrag endgültig löschen? Das kann nicht rückgängig gemacht werden.</p>
-                    <button type="button" onClick={() => handleDelete(entry.id)}>
-                      Löschen
-                    </button>
-                    <button type="button" onClick={() => setDeleteId(null)}>
-                      Abbrechen
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button type="submit">Speichern</button>
-                    <button type="button" onClick={() => setEditingId(null)}>
-                      Abbrechen
-                    </button>
-                    <button type="button" onClick={() => setDeleteId(entry.id)}>
-                      Löschen
-                    </button>
-                  </>
-                )}
-              </form>
-            ) : (
-              <>
-                <h4>{entry.title}</h4>
-                <p>{entry.text.slice(0, 100)}</p>
-                <button type="button" onClick={() => startEdit(entry)}>
-                  Bearbeiten
-                </button>
-              </>
-            )}
-          </li>
-              ))}
+                  <li
+                    key={entry.id}
+                    className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
+                  >
+                    {editingId === entry.id ? (
+                      <EditForm
+                        entry={entry}
+                        onSave={handleSave}
+                        onCancel={() => setEditingId(null)}
+                        onDelete={() => handleDelete(entry.id)}
+                      />
+                    ) : (
+                      <>
+                        <h4>{entry.title}</h4>
+                        <p>{entry.text.slice(0, 100)}</p>
+                        <button type="button" onClick={() => startEdit(entry)}>
+                          Bearbeiten
+                        </button>
+                      </>
+                    )}
+                  </li>
+                ))}
             </ul>
+            <div className="ml-34">
+              <AddEntryButton day={day} onSaved={handleAdded} />
+            </div>
           </section>
         ))}
       </FadeIn>

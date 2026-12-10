@@ -3,10 +3,11 @@ import userEvent from "@testing-library/user-event";
 import gsap from "gsap";
 import { SWRConfig } from "swr";
 import Overview from "../components/Overview/Overview";
-import { getEntries, updateEntry, deleteEntry } from "../api";
+import { getEntries, createEntry, updateEntry, deleteEntry } from "../api";
 
 vi.mock("../api", () => ({
   getEntries: vi.fn(),
+  createEntry: vi.fn(),
   updateEntry: vi.fn(),
   deleteEntry: vi.fn(),
 }));
@@ -306,4 +307,200 @@ test("deleting the last entry shows the alert and the empty state", async () => 
   expect(
     screen.getByText("Noch keine Einträge. Schreibe deinen ersten."),
   ).toBeInTheDocument();
+});
+
+const entriesOnTwoDays = [
+  { id: "1", title: "Invented newer entry", text: "Text", date: "2026-03-01" },
+  { id: "2", title: "Invented older entry", text: "Text", date: "2026-02-01" },
+];
+
+function sectionOfDay(heading: string) {
+  return screen.getByRole("heading", { name: heading }).closest("section")!;
+}
+
+async function openAddFormOfOlderDay() {
+  vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
+  renderOverview();
+  await screen.findAllByRole("listitem");
+  await userEvent.click(
+    within(sectionOfDay("01 Feb 26")).getByRole("button", {
+      name: "Eintrag hinzufügen",
+    }),
+  );
+}
+
+test("each day has an Eintrag hinzufügen button below its list", async () => {
+  vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
+  renderOverview();
+
+  await screen.findAllByRole("listitem");
+
+  for (const heading of ["01 Mär 26", "01 Feb 26"]) {
+    const section = sectionOfDay(heading);
+    const button = within(section).getByRole("button", {
+      name: "Eintrag hinzufügen",
+    });
+    const list = within(section).getByRole("list");
+    expect(
+      list.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  }
+  expect(
+    screen.getAllByRole("button", { name: "Eintrag hinzufügen" }),
+  ).toHaveLength(2);
+});
+
+test("the form for a new entry is closed by default", async () => {
+  vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
+  renderOverview();
+
+  await screen.findAllByRole("listitem");
+
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "Neuer Eintrag" }),
+  ).not.toBeInTheDocument();
+});
+
+test("Eintrag hinzufügen opens the form with the date of that day", async () => {
+  await openAddFormOfOlderDay();
+
+  expect(screen.getByLabelText("Datum")).toHaveValue("2026-02-01");
+  expect(screen.getByLabelText("Titel")).toHaveValue("");
+  expect(screen.getByLabelText("Text")).toHaveValue("");
+});
+
+test("the date of the new entry can still be changed", async () => {
+  await openAddFormOfOlderDay();
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "3",
+    title: "Invented new title",
+    text: "Invented new text",
+    date: "2026-02-15",
+  });
+
+  await userEvent.clear(screen.getByLabelText("Datum"));
+  await userEvent.type(screen.getByLabelText("Datum"), "2026-02-15");
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
+  await userEvent.type(screen.getByLabelText("Text"), "Invented new text");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(createEntry).toHaveBeenCalledWith({
+    date: "2026-02-15",
+    title: "Invented new title",
+    text: "Invented new text",
+  });
+});
+
+test("saving stores the entry under that day, closes the form and shows the alert", async () => {
+  await openAddFormOfOlderDay();
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "3",
+    title: "Invented new title",
+    text: "Invented new text",
+    date: "2026-02-01",
+  });
+  vi.mocked(getEntries).mockResolvedValue([
+    ...entriesOnTwoDays,
+    {
+      id: "3",
+      title: "Invented new title",
+      text: "Invented new text",
+      date: "2026-02-01",
+    },
+  ]);
+
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
+  await userEvent.type(screen.getByLabelText("Text"), "Invented new text");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(createEntry).toHaveBeenCalledWith({
+    date: "2026-02-01",
+    title: "Invented new title",
+    text: "Invented new text",
+  });
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Eintrag gespeichert.",
+  );
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+  expect(
+    await within(sectionOfDay("01 Feb 26")).findByText("Invented new title"),
+  ).toBeInTheDocument();
+});
+
+test("Abbrechen closes the form for a new entry and stores nothing", async () => {
+  await openAddFormOfOlderDay();
+
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
+  await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+
+  expect(createEntry).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+});
+
+test.each([
+  ["title", "Titel"],
+  ["text", "Text"],
+])("saving a new entry with an empty %s shows a message and keeps the form open", async (_name, emptyLabel) => {
+  await openAddFormOfOlderDay();
+
+  for (const label of ["Titel", "Text"]) {
+    if (label !== emptyLabel) {
+      await userEvent.type(screen.getByLabelText(label), "Invented value");
+    }
+  }
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(createEntry).not.toHaveBeenCalled();
+  expect(
+    screen.getByText("Bitte Titel und Text eintragen."),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("Titel")).toBeInTheDocument();
+});
+
+test("without entries the Eintrag hinzufügen button opens the form with today's date", async () => {
+  vi.mocked(getEntries).mockResolvedValue([]);
+  renderOverview();
+
+  await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+  );
+
+  expect(screen.getByLabelText("Datum")).toHaveValue(
+    new Date().toLocaleDateString("en-CA"),
+  );
+});
+
+test("saving the first entry closes the form and shows the alert", async () => {
+  vi.mocked(getEntries).mockResolvedValue([]);
+  renderOverview();
+  await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+  );
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "1",
+    title: "Invented first title",
+    text: "Invented first text",
+    date: new Date().toLocaleDateString("en-CA"),
+  });
+  vi.mocked(getEntries).mockResolvedValue([
+    {
+      id: "1",
+      title: "Invented first title",
+      text: "Invented first text",
+      date: new Date().toLocaleDateString("en-CA"),
+    },
+  ]);
+
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented first title");
+  await userEvent.type(screen.getByLabelText("Text"), "Invented first text");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Eintrag gespeichert.",
+  );
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+  expect(await screen.findByText("Invented first title")).toBeInTheDocument();
 });

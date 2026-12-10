@@ -15,6 +15,8 @@ export type Entry = {
 
 export type FormProps = {
   onSaved?: () => void;
+  onCancel?: () => void;
+  defaultDate?: string;
 };
 
 export type HeaderProps = {
@@ -33,3 +35,15 @@ export type AlertMessage = {
 };
 
 export type NotificationProps = AlertMessage;
+
+export type EditFormProps = {
+  entry: Entry;
+  onSave: (date: string, title: string, text: string) => void;
+  onCancel: () => void;
+  onDelete: () => void;
+};
+
+export type AddEntryButtonProps = {
+  day?: string;
+  onSaved: () => void;
+};

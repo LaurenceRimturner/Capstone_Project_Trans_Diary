@@ -111,14 +111,17 @@ test("signed in user starts on the overview", async () => {
   expect(await screen.findByText("Invented entry")).toBeInTheDocument();
 });
 
-test("shows the form and the overview on one page", async () => {
+test("shows the overview with a closed form and an add button", async () => {
   setSession({ user: { id: "user-a", name: "Test User" } });
   vi.mocked(getEntries).mockResolvedValue([]);
   renderApp();
 
-  expect(screen.getByLabelText("Titel")).toBeInTheDocument();
   expect(
     await screen.findByText("Noch keine Einträge. Schreibe deinen ersten."),
+  ).toBeInTheDocument();
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
   ).toBeInTheDocument();
 });
 
@@ -143,6 +146,9 @@ test("a saved entry appears in the overview without reloading the page", async (
   renderApp();
   await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
 
+  await userEvent.click(
+    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+  );
   await userEvent.type(screen.getByLabelText("Titel"), "Invented title");
   await userEvent.type(screen.getByLabelText("Text"), "Invented text");
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));

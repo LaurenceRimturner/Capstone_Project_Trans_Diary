@@ -1,8 +1,6 @@
-import { useSWRConfig } from "swr";
 import { authClient } from "./auth-client";
 import Notification from "./components/Notification/Notification";
 import Header from "./components/Header/Header";
-import Form from "./components/Form/Form";
 import Overview from "./components/Overview/Overview";
 
 export default function App() {
@@ -11,8 +9,6 @@ export default function App() {
     isPending,
     error: authClientError,
   } = authClient.useSession();
-
-  const { mutate } = useSWRConfig();
 
   const signInFailed = window.location.search.includes("error");
 
@@ -53,12 +49,8 @@ export default function App() {
             type="error"
           />
         )}
-        <button onClick={loginGoogle}>
-          Mit Google anmelden
-        </button>
-        <button onClick={loginDiscord}>
-          Mit Discord anmelden
-        </button>
+        <button onClick={loginGoogle}>Mit Google anmelden</button>
+        <button onClick={loginDiscord}>Mit Discord anmelden</button>
       </main>
     );
   }
@@ -67,7 +59,6 @@ export default function App() {
     <main className="mx-auto max-w-page p-21">
       <Header onLogout={logout} />
       <div id="notifications" />
-      <Form onSaved={() => mutate("/api/entries")} />
       <Overview />
     </main>
   );
