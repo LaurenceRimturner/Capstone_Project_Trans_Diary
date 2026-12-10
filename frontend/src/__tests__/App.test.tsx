@@ -121,7 +121,7 @@ test("shows the overview with a closed form and an add button", async () => {
   ).toBeInTheDocument();
   expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+    screen.getByRole("button", { name: "+ Eintrag" }),
   ).toBeInTheDocument();
 });
 
@@ -147,7 +147,7 @@ test("a saved entry appears in the overview without reloading the page", async (
   await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
 
   await userEvent.click(
-    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+    screen.getByRole("button", { name: "+ Eintrag" }),
   );
   await userEvent.type(screen.getByLabelText("Titel"), "Invented title");
   await userEvent.type(screen.getByLabelText("Text"), "Invented text");

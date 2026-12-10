@@ -324,12 +324,12 @@ async function openAddFormOfOlderDay() {
   await screen.findAllByRole("listitem");
   await userEvent.click(
     within(sectionOfDay("01 Feb 26")).getByRole("button", {
-      name: "Eintrag hinzufügen",
+      name: "+ Eintrag",
     }),
   );
 }
 
-test("each day has an Eintrag hinzufügen button below its list", async () => {
+test("each day has an + Eintrag button below its list", async () => {
   vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
   renderOverview();
 
@@ -338,7 +338,7 @@ test("each day has an Eintrag hinzufügen button below its list", async () => {
   for (const heading of ["01 Mär 26", "01 Feb 26"]) {
     const section = sectionOfDay(heading);
     const button = within(section).getByRole("button", {
-      name: "Eintrag hinzufügen",
+      name: "+ Eintrag",
     });
     const list = within(section).getByRole("list");
     expect(
@@ -346,7 +346,7 @@ test("each day has an Eintrag hinzufügen button below its list", async () => {
     ).toBeTruthy();
   }
   expect(
-    screen.getAllByRole("button", { name: "Eintrag hinzufügen" }),
+    screen.getAllByRole("button", { name: "+ Eintrag" }),
   ).toHaveLength(2);
 });
 
@@ -362,7 +362,7 @@ test("the form for a new entry is closed by default", async () => {
   ).not.toBeInTheDocument();
 });
 
-test("Eintrag hinzufügen opens the form with the date of that day", async () => {
+test("+ Eintrag opens the form with the date of that day", async () => {
   await openAddFormOfOlderDay();
 
   expect(screen.getByLabelText("Datum")).toHaveValue("2026-02-01");
@@ -458,13 +458,13 @@ test.each([
   expect(screen.getByLabelText("Titel")).toBeInTheDocument();
 });
 
-test("without entries the Eintrag hinzufügen button opens the form with today's date", async () => {
+test("without entries the + Eintrag button opens the form with today's date", async () => {
   vi.mocked(getEntries).mockResolvedValue([]);
   renderOverview();
 
   await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
   await userEvent.click(
-    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+    screen.getByRole("button", { name: "+ Eintrag" }),
   );
 
   expect(screen.getByLabelText("Datum")).toHaveValue(
@@ -477,7 +477,7 @@ test("saving the first entry closes the form and shows the alert", async () => {
   renderOverview();
   await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
   await userEvent.click(
-    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+    screen.getByRole("button", { name: "+ Eintrag" }),
   );
   vi.mocked(createEntry).mockResolvedValue({
     id: "1",
