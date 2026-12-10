@@ -12,15 +12,15 @@ export default function App() {
 
   const signInFailed = window.location.search.includes("error");
 
-  function loginGoogle() {
-    authClient.signIn.social({ provider: "google", callbackURL: "/" });
+  async function loginGoogle() {
+    await authClient.signIn.social({ provider: "google", callbackURL: "/" });
   }
-  function loginDiscord() {
-    authClient.signIn.social({ provider: "discord", callbackURL: "/" });
+  async function loginDiscord() {
+    await authClient.signIn.social({ provider: "discord", callbackURL: "/" });
   }
 
-  function logout() {
-    authClient.signOut();
+  async function logout() {
+    await authClient.signOut();
   }
 
   if (isPending) {

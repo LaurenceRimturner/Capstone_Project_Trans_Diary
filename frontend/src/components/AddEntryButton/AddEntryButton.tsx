@@ -24,7 +24,7 @@ export default function AddEntryButton({ day, onSaved }: AddEntryButtonProps) {
           onClick={() => setAddMode(true)}
           className="min-h-55 w-full border-dashed border-border bg-transparent text-sm text-text-subtle hover:border-border-strong hover:bg-transparent hover:text-text-muted"
         >
-          Eintrag hinzufügen
+          + Eintrag
         </button>
       )}
     </>
