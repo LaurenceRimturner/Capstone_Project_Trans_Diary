@@ -6,8 +6,8 @@ import type { AlertMessage, FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
-export default function Form({ onSaved }: FormProps) {
-  const [date, setDate] = useState(today());
+export default function Form({ onSaved, onCancel, defaultDate }: FormProps) {
+  const [date, setDate] = useState(defaultDate ?? today());
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [alert, setAlert] = useState<AlertMessage | null>(null);
@@ -20,7 +20,7 @@ export default function Form({ onSaved }: FormProps) {
   }, [alert]);
 
   function resetForm() {
-    setDate(today());
+    setDate(defaultDate ?? today());
     setTitle("");
     setText("");
   }
@@ -41,7 +41,11 @@ export default function Form({ onSaved }: FormProps) {
       setAlert({ message: "Eintrag gespeichert.", type: "success" });
       onSaved?.();
     } catch {
-      setAlert({ message: "Dein Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.", type: "error" });
+      setAlert({
+        message:
+          "Dein Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.",
+        type: "error",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -50,6 +54,7 @@ export default function Form({ onSaved }: FormProps) {
   function handleCancel() {
     resetForm();
     setAlert(null);
+    onCancel?.();
   }
 
   return (
