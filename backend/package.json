@@ -7,7 +7,8 @@
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
     "check": "tsc --noEmit",
-    "test:run": "vitest run --passWithNoTests"
+    "test:run": "vitest run --passWithNoTests",
+    "coverage": "vitest run --passWithNoTests --coverage"
   },
   "dependencies": {
     "better-auth": "^1.7.29",
@@ -19,6 +20,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "mongodb-memory-server": "^11.4.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
