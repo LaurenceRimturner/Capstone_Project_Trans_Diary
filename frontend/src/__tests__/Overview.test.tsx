@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import gsap from "gsap";
 import { SWRConfig } from "swr";
@@ -504,9 +504,11 @@ test("⋯ opens the menu with Bearbeiten and Löschen and closes it again", asyn
 
   await userEvent.click(screen.getByRole("button", { name: "⋯" }));
 
-  expect(
-    screen.queryByRole("button", { name: "Bearbeiten" }),
-  ).not.toBeInTheDocument();
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: "Bearbeiten" }),
+    ).not.toBeInTheDocument(),
+  );
   expect(
     screen.queryByRole("button", { name: "Löschen" }),
   ).not.toBeInTheDocument();
@@ -527,6 +529,34 @@ test.each(["Bearbeiten", "Löschen"])(
   },
 );
 
+test("the edit and delete icons fade in when the menu opens", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedEntry]);
+  renderOverview();
+  const menuButton = await screen.findByRole("button", { name: "⋯" });
+  const from = vi.spyOn(gsap, "from");
+  from.mockClear();
+
+  await userEvent.click(menuButton);
+
+  expect(from).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ opacity: 0, x: expect.any(Number) }),
+  );
+});
+
+test("the edit and delete icons fade out when the menu closes", async () => {
+  await openMenu();
+  const to = vi.spyOn(gsap, "to");
+  to.mockClear();
+
+  await userEvent.click(screen.getByRole("button", { name: "⋯" }));
+
+  expect(to).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ opacity: 0, x: expect.any(Number) }),
+  );
+});
+
 test("only one menu is open at a time", async () => {
   vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
   renderOverview();
@@ -537,7 +567,9 @@ test("only one menu is open at a time", async () => {
   await userEvent.click(firstMenu);
   await userEvent.click(secondMenu);
 
-  expect(screen.getAllByRole("button", { name: "Bearbeiten" })).toHaveLength(1);
+  await waitFor(() =>
+    expect(screen.getAllByRole("button", { name: "Bearbeiten" })).toHaveLength(1),
+  );
 });
 
 test("saving the first entry closes the form and shows the alert", async () => {
