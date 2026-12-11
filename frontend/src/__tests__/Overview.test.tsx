@@ -495,6 +495,35 @@ test("a row shows a ⋯ button instead of the Bearbeiten button", async () => {
   ).not.toBeInTheDocument();
 });
 
+test("⋯ opens the menu with Bearbeiten and Löschen and closes it again", async () => {
+  await openMenu();
+
+  expect(screen.getByRole("button", { name: "Bearbeiten" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Löschen" })).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "⋯" }));
+
+  expect(
+    screen.queryByRole("button", { name: "Bearbeiten" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Löschen" }),
+  ).not.toBeInTheDocument();
+});
+
+test("only one menu is open at a time", async () => {
+  vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
+  renderOverview();
+  const [firstMenu, secondMenu] = await screen.findAllByRole("button", {
+    name: "⋯",
+  });
+
+  await userEvent.click(firstMenu);
+  await userEvent.click(secondMenu);
+
+  expect(screen.getAllByRole("button", { name: "Bearbeiten" })).toHaveLength(1);
+});
+
 test("saving the first entry closes the form and shows the alert", async () => {
   vi.mocked(getEntries).mockResolvedValue([]);
   renderOverview();
