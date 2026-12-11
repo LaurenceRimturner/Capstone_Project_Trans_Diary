@@ -23,6 +23,12 @@ export type HeaderProps = {
   onLogout?: () => void;
 };
 
+export type FadeSlideProps = {
+  show: boolean;
+  className?: string;
+  children: ReactNode;
+};
+
 export type FadeInProps = {
   selector: string;
   className?: string;
