@@ -48,6 +48,19 @@ test("signed out user only sees the sign-in page", () => {
   ).not.toBeInTheDocument();
 });
 
+test.each(["Mit Google anmelden", "Mit Discord anmelden"])(
+  "the button %s shows a logo that is hidden from screen readers",
+  (name) => {
+    setSession(null);
+    render(<App />);
+
+    const logo = screen.getByRole("button", { name }).querySelector("svg");
+
+    expect(logo).toBeInTheDocument();
+    expect(logo).toHaveAttribute("aria-hidden", "true");
+  },
+);
+
 test("clicking the sign-in button starts the sign in and returns to the app", async () => {
   setSession(null);
   render(<App />);

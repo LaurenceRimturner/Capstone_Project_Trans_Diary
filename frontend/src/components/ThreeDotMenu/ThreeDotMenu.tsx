@@ -1,3 +1,4 @@
+import { LuPencil } from "react-icons/lu";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import type { ThreeDotMenuProps } from "../../types";
 
@@ -8,22 +9,28 @@ export default function ThreeDotMenu({
   onDelete,
 }: ThreeDotMenuProps) {
   return (
-    <div className="absolute top-8 right-13">
+    <div className="absolute top-3 right-5 flex items-center rounded-sm bg-surface">
+      {open && (
+        <>
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label="Bearbeiten"
+            title="Bearbeiten"
+            className="flex min-h-44 min-w-44 items-center justify-center border-0 bg-transparent px-0 text-text-subtle hover:bg-transparent hover:text-text"
+          >
+            <LuPencil aria-hidden="true" size={24} />
+          </button>
+          <DeleteButton onDelete={onDelete} />
+        </>
+      )}
       <button
         type="button"
         onClick={onToggle}
-        className="min-h-0 border-0 bg-transparent px-5 text-md leading-none text-text-subtle hover:bg-transparent hover:text-text"
+        className="flex min-h-44 min-w-44 items-center justify-center border-0 bg-transparent px-0 text-lg leading-none text-text-subtle hover:bg-transparent hover:text-text"
       >
         ⋯
       </button>
-      {open && (
-        <div className="absolute top-full right-0 z-10 mt-5 flex w-233 flex-col items-stretch gap-8 rounded-sm border border-border-strong bg-surface p-8">
-          <button type="button" onClick={onEdit}>
-            Bearbeiten
-          </button>
-          <DeleteButton onDelete={onDelete} />
-        </div>
-      )}
     </div>
   );
 }

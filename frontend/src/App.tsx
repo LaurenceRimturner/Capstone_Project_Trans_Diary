@@ -1,3 +1,4 @@
+import { FaDiscord, FaGoogle } from "react-icons/fa6";
 import { authClient } from "./auth-client";
 import Notification from "./components/Notification/Notification";
 import Header from "./components/Header/Header";
@@ -49,8 +50,14 @@ export default function App() {
             type="error"
           />
         )}
-        <button onClick={loginGoogle}>Mit Google anmelden</button>
-        <button onClick={loginDiscord}>Mit Discord anmelden</button>
+        <button onClick={loginGoogle} className="flex items-center gap-8">
+          <FaGoogle aria-hidden="true" />
+          Mit Google anmelden
+        </button>
+        <button onClick={loginDiscord} className="flex items-center gap-8">
+          <FaDiscord aria-hidden="true" />
+          Mit Discord anmelden
+        </button>
       </main>
     );
   }
