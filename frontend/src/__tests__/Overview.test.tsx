@@ -206,8 +206,9 @@ async function openDeleteQuestion() {
 test("Löschen asks for confirmation and does not delete yet", async () => {
   await openDeleteQuestion();
 
+  expect(screen.getByRole("dialog")).toHaveAccessibleName("Eintrag löschen?");
   expect(
-    screen.getByText("Diesen Eintrag endgültig löschen? Das kann nicht rückgängig gemacht werden."),
+    screen.getByText("Das kann nicht rückgängig gemacht werden."),
   ).toBeInTheDocument();
   expect(deleteEntry).not.toHaveBeenCalled();
 });
@@ -236,7 +237,7 @@ test("Abbrechen in the question keeps the entry", async () => {
 
   expect(deleteEntry).not.toHaveBeenCalled();
   expect(
-    screen.queryByText("Diesen Eintrag endgültig löschen? Das kann nicht rückgängig gemacht werden."),
+    screen.queryByText("Das kann nicht rückgängig gemacht werden."),
   ).not.toBeInTheDocument();
   expect(screen.getByText("Invented title")).toBeInTheDocument();
 });
@@ -510,6 +511,21 @@ test("⋯ opens the menu with Bearbeiten and Löschen and closes it again", asyn
     screen.queryByRole("button", { name: "Löschen" }),
   ).not.toBeInTheDocument();
 });
+
+test.each(["Bearbeiten", "Löschen"])(
+  "the %s button shows only an icon that is hidden from screen readers",
+  async (name) => {
+    await openMenu();
+
+    const button = screen.getByRole("button", { name });
+    const icon = button.querySelector("svg");
+
+    expect(icon).toBeInTheDocument();
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(button.textContent).toBe("");
+    expect(button).toHaveAttribute("title", name);
+  },
+);
 
 test("only one menu is open at a time", async () => {
   vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
