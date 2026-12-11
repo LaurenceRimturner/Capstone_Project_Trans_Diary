@@ -98,10 +98,15 @@ const inventedEntry = {
   date: "2026-03-01",
 };
 
-async function openEdit() {
+async function openMenu() {
   vi.mocked(getEntries).mockResolvedValue([inventedEntry]);
   renderOverview();
-  await userEvent.click(await screen.findByRole("button", { name: "Bearbeiten" }));
+  await userEvent.click(await screen.findByRole("button", { name: "⋯" }));
+}
+
+async function openEdit() {
+  await openMenu();
+  await userEvent.click(screen.getByRole("button", { name: "Bearbeiten" }));
 }
 
 test("Bearbeiten opens the form with the current values", async () => {
@@ -194,7 +199,7 @@ test("saving with an empty date does not send a date", async () => {
 });
 
 async function openDeleteQuestion() {
-  await openEdit();
+  await openMenu();
   await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
 }
 
@@ -214,7 +219,9 @@ test("confirming deletes the entry, shows the alert and removes it from the list
     { id: "2", title: "Other entry", text: "Text", date: "2026-02-01" },
   ]);
 
-  await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Endgültig löschen" }),
+  );
 
   expect(deleteEntry).toHaveBeenCalledWith("1");
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gelöscht.");
@@ -231,19 +238,21 @@ test("Abbrechen in the question keeps the entry", async () => {
   expect(
     screen.queryByText("Diesen Eintrag endgültig löschen? Das kann nicht rückgängig gemacht werden."),
   ).not.toBeInTheDocument();
-  expect(screen.getByLabelText("Titel")).toHaveValue("Invented title");
+  expect(screen.getByText("Invented title")).toBeInTheDocument();
 });
 
 test("a failed deletion shows the alert and keeps the entry", async () => {
   await openDeleteQuestion();
   vi.mocked(deleteEntry).mockRejectedValue(new Error("failed"));
 
-  await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Endgültig löschen" }),
+  );
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Dein Eintrag konnte nicht gelöscht werden. Bitte versuche es erneut.",
   );
-  expect(screen.getByLabelText("Titel")).toHaveValue("Invented title");
+  expect(screen.getByText("Invented title")).toBeInTheDocument();
 });
 
 test("the entry cards fade in one after another", async () => {
@@ -301,7 +310,9 @@ test("deleting the last entry shows the alert and the empty state", async () => 
   vi.mocked(deleteEntry).mockResolvedValue(undefined);
   vi.mocked(getEntries).mockResolvedValue([]);
 
-  await userEvent.click(screen.getByRole("button", { name: "Löschen" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Endgültig löschen" }),
+  );
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gelöscht.");
   expect(
@@ -470,6 +481,18 @@ test("without entries the + Eintrag button opens the form with today's date", as
   expect(screen.getByLabelText("Datum")).toHaveValue(
     new Date().toLocaleDateString("en-CA"),
   );
+});
+
+test("a row shows a ⋯ button instead of the Bearbeiten button", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedEntry]);
+  renderOverview();
+
+  const row = (await screen.findByText("Invented title")).closest("li")!;
+
+  expect(within(row).getByRole("button", { name: "⋯" })).toBeInTheDocument();
+  expect(
+    within(row).queryByRole("button", { name: "Bearbeiten" }),
+  ).not.toBeInTheDocument();
 });
 
 test("saving the first entry closes the form and shows the alert", async () => {

@@ -5,6 +5,7 @@ import { formatDay } from "../../formatDay";
 import type { AlertMessage, Entry } from "../../types";
 import EditForm from "../EditForm/EditForm";
 import AddEntryButton from "../AddEntryButton/AddEntryButton";
+import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import Notification from "../Notification/Notification";
 import FadeIn from "../FadeIn/FadeIn";
 
@@ -16,6 +17,7 @@ export default function Overview() {
     mutate,
   } = useSWR("/api/entries", getEntries);
 
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [alert, setAlert] = useState<AlertMessage | null>(null);
 
@@ -26,6 +28,7 @@ export default function Overview() {
   }, [alert]);
   function startEdit(entry: Entry) {
     setEditingId(entry.id);
+    setOpenMenuId(null);
     setAlert(null);
   }
 
@@ -63,6 +66,7 @@ export default function Overview() {
     try {
       await deleteEntry(id);
       setEditingId(null);
+      setOpenMenuId(null);
       await mutate();
       setAlert({ message: "Eintrag gelöscht.", type: "success" });
     } catch {
@@ -124,22 +128,26 @@ export default function Overview() {
                 .map((entry) => (
                   <li
                     key={entry.id}
-                    className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
+                    className={`relative ${openMenuId === entry.id ? "z-20" : ""} ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted`}
                   >
+                    <ThreeDotMenu
+                      open={openMenuId === entry.id}
+                      onToggle={() =>
+                        setOpenMenuId(openMenuId === entry.id ? null : entry.id)
+                      }
+                      onEdit={() => startEdit(entry)}
+                      onDelete={() => handleDelete(entry.id)}
+                    />
                     {editingId === entry.id ? (
                       <EditForm
                         entry={entry}
                         onSave={handleSave}
                         onCancel={() => setEditingId(null)}
-                        onDelete={() => handleDelete(entry.id)}
                       />
                     ) : (
                       <>
-                        <h4>{entry.title}</h4>
+                        <h4 className="pr-34">{entry.title}</h4>
                         <p>{entry.text.slice(0, 100)}</p>
-                        <button type="button" onClick={() => startEdit(entry)}>
-                          Bearbeiten
-                        </button>
                       </>
                     )}
                   </li>
