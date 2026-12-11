@@ -2,16 +2,10 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { EditFormProps } from "../../types";
 
-export default function EditForm({
-  entry,
-  onSave,
-  onCancel,
-  onDelete,
-}: EditFormProps) {
+export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
   const [date, setDate] = useState(entry.date.slice(0, 10));
   const [title, setTitle] = useState(entry.title);
   const [text, setText] = useState(entry.text);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,30 +41,14 @@ export default function EditForm({
         onChange={(e) => setText(e.target.value)}
       />
 
-      {confirmingDelete ? (
-        <>
-          <p>
-            Diesen Eintrag endgültig löschen? Das kann nicht rückgängig gemacht
-            werden.
-          </p>
-          <button type="button" onClick={onDelete}>
-            Löschen
-          </button>
-          <button type="button" onClick={() => setConfirmingDelete(false)}>
-            Abbrechen
-          </button>
-        </>
-      ) : (
+      {
         <>
           <button type="submit">Speichern</button>
           <button type="button" onClick={onCancel}>
             Abbrechen
           </button>
-          <button type="button" onClick={() => setConfirmingDelete(true)}>
-            Löschen
-          </button>
         </>
-      )}
+      }
     </form>
   );
 }

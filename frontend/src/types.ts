@@ -40,10 +40,18 @@ export type EditFormProps = {
   entry: Entry;
   onSave: (date: string, title: string, text: string) => void;
   onCancel: () => void;
-  onDelete: () => void;
 };
 
 export type AddEntryButtonProps = {
   day?: string;
   onSaved: () => void;
+};
+export type DeleteEntryButtonProps = {
+  onDelete: () => void;
+};
+export type ThreeDotMenuProps = {
+  open: boolean;
+  onToggle: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
 };
